@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH 外观设置</title>
+<style>
+  :root { color-scheme: dark; --bg:#12141b; --card:#1b1e27; --card2:#222633; --line:rgba(255,255,255,.09); --text:#eceef5; --muted:#9aa2b1; --accent:#ff9ebc; --accent2:#8ecbff; --ok:#7ee2a8; --bad:#ff7b88; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 13px; }
+  body { min-height: 100vh; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 8px; }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px 11px; background: linear-gradient(180deg,#191c25 0%,#151821 100%); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 8px rgba(126,226,168,.55); }
+  .dot.off { background: var(--bad); box-shadow: 0 0 8px rgba(255,123,136,.55); }
+  .h1 { font-size: 15px; font-weight: 600; letter-spacing: .3px; line-height: 20px; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 16px; margin-top: 1px; }
+  .barBtns { display: flex; gap: 6px; flex: none; }
+  .pill { border: 1px solid var(--line); background: #252a37; color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .pill:hover { background: #2f3546; }
+  .pill.on { border-color: rgba(255,158,188,.55); background: rgba(255,158,188,.16); color: #ffd0df; }
+  .tabs { display: flex; gap: 6px; padding: 10px 14px 0; position: sticky; top: 55px; z-index: 9; background: var(--bg); }
+  .tab { flex: 1; border: 1px solid var(--line); background: #1a1d26; color: var(--muted); border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tab.on { background: linear-gradient(135deg, rgba(255,158,188,.2), rgba(142,203,255,.17)); color: #fff; border-color: rgba(255,158,188,.45); font-weight: 600; }
+  main { padding: 12px 14px 24px; }
+  .sec { display: none; }
+  .sec.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 13px; margin-bottom: 10px; }
+  .label { font-size: 12px; color: #d7dbe6; line-height: 20px; }
+  .label b { color: var(--accent); font-weight: 600; margin-left: 4px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 6px; }
+  .row2 { margin: 9px 0 4px; }
+  .row2 .label { display: flex; justify-content: space-between; }
+  .mt { margin-top: 12px !important; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .segBtn { border: 1px solid var(--line); background: #242937; color: #cfd4e0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; line-height: 16px; }
+  .segBtn:hover { background: #2d3344; }
+  .segBtn.on { background: linear-gradient(135deg, rgba(255,158,188,.28), rgba(142,203,255,.24)); border-color: rgba(255,158,188,.55); color: #fff; font-weight: 600; }
+  .subbox { margin-top: 9px; padding: 10px; border-radius: 10px; background: var(--card2); border: 1px solid rgba(255,255,255,.055); }
+  .subbox.hide, .hide { display: none !important; }
+  .note { font-size: 11px; color: var(--muted); line-height: 17px; margin-top: 5px; }
+  input[type=range] { width: 100%; accent-color: #ff9ebc; height: 18px; margin: 0; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 9px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 11px; color: #dfe3ec; background: #202431; cursor: pointer; }
+  .chip:hover { border-color: rgba(255,158,188,.45); }
+  .chip.on { border-color: var(--accent); background: rgba(255,158,188,.18); color: #fff; }
+  .colors { display: flex; flex-wrap: wrap; gap: 8px; margin: 3px 0 8px; }
+  .colorItem { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); }
+  input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #d5dae6; margin-top: 7px; cursor: pointer; user-select: none; }
+  .check input { accent-color: #ff9ebc; width: 15px; height: 15px; }
+  .mediaList { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; max-height: 142px; overflow-y: auto; padding: 2px; }
+  .mediaItem { position: relative; border: 1px solid var(--line); border-radius: 8px; background: #171a22; color: #cfd5e3; height: 62px; padding: 3px; cursor: pointer; overflow: hidden; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .mediaItem img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+  .mediaItem.on { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255,158,188,.5) inset; }
+  .mediaItem .vidIcon { font-size: 18px; line-height: 20px; }
+  .mediaItem .vidName { font-size: 9px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; }
+  .mediaEmpty { grid-column: 1 / -1; font-size: 11px; color: var(--muted); padding: 9px 3px; }
+  .uploadRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .btn { border: 1px dashed rgba(255,158,188,.45); background: rgba(255,158,188,.1); color: #ffd3e2; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .btn:hover { background: rgba(255,158,188,.18); }
+  .mini { border: 1px solid var(--line); background: #272c3a; color: #dce1ec; border-radius: 6px; padding: 3px 9px; font: inherit; font-size: 11px; cursor: pointer; }
+  .mini:hover { background: #32394d; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; padding: 0; }
+  .sw.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,158,188,.3); }
+  .hexRow { display: flex; gap: 6px; align-items: center; }
+  .hex { flex: 1; min-width: 0; background: #151821; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 12px; }
+  .preview { margin-top: 11px; padding: 10px 11px; border-radius: 9px; background: #15171f; border: 1px dashed var(--line); text-align: center; font-size: 15px; line-height: 22px; color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 12px; transition: all .18s ease; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 99; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <span class="dot" id="connDot"></span>
+    <div>
+      <div class="h1">DSH 外观设置</div>
+      <div class="hint" id="hint">边看主窗口边调 · 拖动挪位置，自动记住大小</div>
+    </div>
+  </div>
+  <div class="barBtns">
+    <button type="button" id="pinBtn" class="pill on" title="让这个小窗一直显示在其它窗口上面">置顶：开</button>
+    <button type="button" id="refreshBtn" class="pill" title="重新读取主窗口当前外观">刷新</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button type="button" class="tab on" data-tab="bg">背景（渐变 / 图片 / 视频）</button>
+  <button type="button" class="tab" data-tab="text">文字颜色</button>
+</nav>
+<main>
+  <section id="sec-bg" class="sec on">
+    <div class="card">
+      <div class="label">背景模式</div>
+      <div class="seg" id="bgModes"></div>
+      <div id="bgOffHint" class="note">背景已关：聊天区用 DSH 默认底色。</div>
+      <div id="bgGradBox" class="subbox hide">
+        <div class="label">渐变预设</div>
+        <div class="chips" id="gradPresets"></div>
+        <div class="label">自己调颜色（最多 3 个颜色可改）</div>
+        <div class="colors" id="gradColors"></div>
+        <div class="row2"><div class="label"><span>角度</span><b id="angleVal">135°</b></div><input type="range" id="angleRange" min="0" max="360" step="1"></div>
+        <label class="check"><input type="checkbox" id="flowChk"><span>慢慢流动（动态渐变）</span></label>
+      </div>
+      <div id="bgMediaBox" class="subbox hide">
+        <div class="label" id="imgPickLabel">选图片</div>
+        <div class="mediaList" id="imgList"></div>
+        <div class="uploadRow">
+          <input type="file" id="imgFile" accept="image/*" hidden>
+          <button type="button" class="btn" id="imgUploadBtn">＋ 上传图片…</button>
+          <span id="imgUpMsg" class="note"></span>
+        </div>
+        <div class="label mt" id="vidPickLabel" style="margin-top:12px">选视频</div>
+        <div class="mediaList" id="vidList"></div>
+        <div class="uploadRow">
+          <input type="file" id="vidFile" accept="video/*" hidden>
+          <button type="button" class="btn" id="vidUploadBtn">＋ 上传视频…</button>
+          <span id="vidUpMsg" class="note"></span>
+        </div>
+        <div class="row mt"><div class="label">放大 / 上下左右移</div><button type="button" class="mini" id="posReset">复位</button></div>
+        <div class="row2"><div class="label"><span>缩放</span><b id="zoomVal">100%</b></div><input type="range" id="zoomRange" min="20" max="300" step="1"></div>
+        <div class="row2"><div class="label"><span>左右</span><b id="posXVal">0</b></div><input type="range" id="posXRange" min="-100" max="100" step="1"></div>
+        <div class="row2"><div class="label"><span>上下</span><b id="posYVal">0</b></div><input type="range" id="posYRange" min="-100" max="100" step="1"></div>
+        <div class="note">左右 / 上下是视口百分比：负数往左 / 往上；缩放 100% 为原大小。</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">显示</div>
+      <div class="row2"><div class="label"><span>背景浓淡</span><b id="opacityVal">100%</b></div><input type="range" id="opacityRange" min="10" max="100" step="1"></div>
+      <div class="row2"><div class="label"><span>暗幕</span><b id="scrimVal">0%</b></div><input type="range" id="scrimRange" min="0" max="85" step="1"></div>
+      <div class="row2"><div class="label"><span>界面玻璃</span><b id="uiVal">0%</b></div><input type="range" id="uiRange" min="0" max="100" step="1"></div>
+      <div class="note">界面玻璃 0 = 全透明；设置页 / 设置弹窗会保持实底，不会叠字。</div>
+    </div>
+  </section>
+  <section id="sec-text" class="sec">
+    <div class="card">
+      <div class="label">文字模式</div>
+      <div class="seg" id="textModes"></div>
+      <div id="textSolidBox" class="subbox">
+        <div class="row2"><div class="label"><span>自选颜色</span><span class="note" style="margin:0">选色会自动切到自选模式</span></div><input type="color" id="textColorPick"></div>
+        <div class="swatches" id="textSwatches"></div>
+        <div class="hexRow">
+          <input class="hex" id="textHex" placeholder="#ffffff" maxlength="9">
+          <button type="button" class="mini" id="textHexApply">用这个色</button>
+        </div>
+      </div>
+      <div class="row mt"><div class="label">保底（亮背景也认得出）</div></div>
+      <div class="seg" id="textEdges"></div>
+      <div class="note">阴影 / 描边会自动跟着字亮暗选黑白，花背景上也认得出。</div>
+      <div id="textPreview" class="preview">预览：DSH 聊天文字 Example 123</div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+(() => {
+  'use strict'
+  const TOKEN = '__DSH_TOKEN__'
+  const SESSION = '__DSH_SESSION__'
+  const BG_PRESETS = [
+    { id: 'aurora', name: '极光', colors: ['#0b2a3a', '#0f766e', '#7c3aed', '#db2777'], angle: 125, flow: true },
+    { id: 'dusk', name: '晚霞', colors: ['#2b1055', '#7597de', '#f6a6b2', '#ffd08a'], angle: 150, flow: true },
+    { id: 'sakura', name: '粉橘奶白', colors: ['#ffb3c7', '#ff9f7a', '#ffe9d6'], angle: 135, flow: true },
+    { id: 'violet', name: '紫蓝', colors: ['#1b1f4b', '#5b3fa8', '#5eead4'], angle: 135, flow: true },
+    { id: 'neon', name: '霓虹', colors: ['#12002e', '#e11d74', '#00d4ff'], angle: 120, flow: true },
+    { id: 'mint', name: '薄荷海', colors: ['#0f3443', '#34e89e', '#8fd3f4'], angle: 140, flow: true },
+    { id: 'rainbow', name: '彩虹流', colors: ['#f9a8d4', '#fde68a', '#a7f3d0', '#93c5fd', '#c4b5fd', '#f9a8d4'], angle: 135, flow: true },
+    { id: 'ember', name: '炉火', colors: ['#1a0b0b', '#7c2d12', '#f59e0b'], angle: 160, flow: false }
+  ]
+  const BG_MODES = [{ id: 'off', name: '关' }, { id: 'gradient', name: '渐变' }, { id: 'image', name: '图片' }, { id: 'video', name: '视频' }]
+  const TEXT_MODES = [{ id: 'theme', name: '原样' }, { id: 'solid', name: '自选颜色' }, { id: 'auto', name: '自动反色' }, { id: 'rainbow', name: '彩虹流动' }, { id: 'aurora', name: '极光流动' }, { id: 'neon', name: '霓虹呼吸' }]
+  const TEXT_EDGES = [{ id: 'off', name: '阴影关' }, { id: 'soft', name: '轻阴影' }, { id: 'stroke', name: '描边＋阴影' }]
+  const TEXT_SWATCHES = ['#ffffff', '#141418', '#ffd166', '#ff9ebc', '#7ee8fa', '#b8f2a6', '#c4b5fd']
+  const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
+
+  const clamp = (n, lo, hi, dft) => { const v = Number(n); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dft }
+  function toHex6(v) {
+    let c = String(v || '').replace('#', '')
+    if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2]
+    if (c.length === 4) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2]
+    if (c.length === 8) c = c.slice(0, 6)
+    return /^[0-9a-fA-F]{6}$/.test(c) ? '#' + c.toLowerCase() : '#ffffff'
+  }
+  function normBg(raw) {
+    const s = raw && typeof raw === 'object' ? raw : {}
+    const g = s.gradient && typeof s.gradient === 'object' ? s.gradient : {}
+    const rawColors = Array.isArray(g.colors) ? g.colors.filter(c => typeof c === 'string' && HEX_RE.test(c)).slice(0, 8) : []
+    const pre = BG_PRESETS.find(p => p.id === g.preset)
+    const colors = rawColors.length >= 2 ? rawColors.slice() : (pre ? pre.colors.slice() : BG_PRESETS[0].colors.slice())
+    return {
+      mode: ['off','gradient','image','video'].includes(s.mode) ? s.mode : 'off',
+      gradient: {
+        preset: pre ? pre.id : 'custom', colors,
+        angle: Math.round(clamp(g.angle, 0, 360, pre ? pre.angle : 135)),
+        flow: g.flow !== false
+      },
+      image: typeof s.image === 'string' ? s.image : '',
+      video: typeof s.video === 'string' ? s.video : '',
+      opacity: Math.round(clamp(s.opacity, 10, 100, 55)),
+      scrim: Math.round(clamp(s.scrim, 0, 85, 30)),
+      ui: Math.round(clamp(s.ui, 0, 100, 26)),
+      posX: Math.round(clamp(s.posX, -100, 100, 0)),
+      posY: Math.round(clamp(s.posY, -100, 100, 0)),
+      zoom: Math.round(clamp(s.zoom, 20, 300, 100))
+    }
+  }
+  function normTx(raw) {
+    const s = raw && typeof raw === 'object' ? raw : {}
+    return {
+      textMode: TEXT_MODES.some(m => m.id === s.textMode) ? s.textMode : 'auto',
+      textColor: typeof s.textColor === 'string' && HEX_RE.test(s.textColor) ? s.textColor.toLowerCase() : '#ffffff',
+      textEdge: TEXT_EDGES.some(m => m.id === s.textEdge) ? s.textEdge : 'off'
+    }
+  }
+  function clone(v) { return JSON.parse(JSON.stringify(v)) }
+
+  let bg = normBg(null)
+  let tx = normTx(null)
+  let seq = 0
+  let alwaysOnTop = true
+  let lastFocusSeen = ''
+  let dirtyUntil = 0
+  let connected = true
+  let toastTimer = null
+  let uploading = false
+  const mediaCache = { image: [], video: [] }
+
+  const $ = (id) => document.getElementById(id)
+  function api(path, opts) {
+    const url = path + (path.includes('?') ? '&' : '?') + 't=' + TOKEN
+    return fetch(url, opts).then(async (res) => {
+      const j = await res.json().catch(() => null)
+      if (!res.ok || !j || j.ok === false) throw new Error((j && j.error) || ('HTTP ' + res.status))
+      return j
+    })
+  }
+  function toast(text) {
+    const el = $('toast'); el.textContent = text; el.classList.add('on')
+    if (toastTimer) clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => el.classList.remove('on'), 1800)
+  }
+  function setConn(ok) {
+    if (connected === ok) return
+    connected = ok
+    $('connDot').classList.toggle('off', !ok)
+    $('hint').textContent = ok ? '边看主窗口边调 · 拖动挪位置，自动记住大小' : '和 DSH 断开：回主窗口重新打开小窗'
+  }
+  function markDirty() { dirtyUntil = Date.now() + 1300 }
+
+  function patchBg() {
+    markDirty()
+    const payload = JSON.stringify({ plugin: 'bg', state: clone(bg) })
+    api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
+      .then(r => { seq = r.seq; setConn(true) }).catch(() => setConn(false))
+  }
+  function patchTx() {
+    markDirty()
+    const payload = JSON.stringify({ plugin: 'text', state: clone(tx) })
+    api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
+      .then(r => { seq = r.seq; setConn(true) }).catch(() => setConn(false))
+  }
+
+  /* ── 顶部标签页 / 置顶 ─────────────────────────────────────────── */
+  const tabs = Array.from(document.querySelectorAll('.tab'))
+  function switchTab(which) {
+    tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === which))
+    $('sec-bg').classList.toggle('on', which === 'bg')
+    $('sec-text').classList.toggle('on', which === 'text')
+  }
+  tabs.forEach(t => { t.onclick = () => switchTab(t.dataset.tab) })
+  function updatePin() {
+    const b = $('pinBtn')
+    b.classList.toggle('on', alwaysOnTop)
+    b.textContent = alwaysOnTop ? '置顶：开' : '置顶：关'
+  }
+  $('pinBtn').onclick = () => {
+    const v = !alwaysOnTop
+    api('/api/action', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'topmost', value: v }) })
+      .then(r => { alwaysOnTop = !!r.alwaysOnTop; updatePin(); toast(alwaysOnTop ? '已置顶' : '已取消置顶') })
+      .catch(e => toast('置顶切换失败：' + e.message))
+  }
+  $('refreshBtn').onclick = () => { loadState(true); toast('已刷新') }
+
+  /* ── 背景：模式 / 渐变 ─────────────────────────────────────────── */
+  const bgModesEl = $('bgModes')
+  BG_MODES.forEach(m => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'segBtn'; b.dataset.mode = m.id; b.textContent = m.name
+    b.onclick = () => { bg.mode = m.id; patchBg(); renderBg() }
+    bgModesEl.appendChild(b)
+  })
+  const gradPresetsEl = $('gradPresets')
+  BG_PRESETS.forEach(p => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'chip'; b.dataset.preset = p.id; b.textContent = p.name
+    b.onclick = () => {
+      bg.gradient = { preset: p.id, colors: p.colors.slice(), angle: p.angle, flow: p.flow }
+      patchBg(); renderBg()
+    }
+    gradPresetsEl.appendChild(b)
+  })
+
+  function renderGradColors() {
+    const box = $('gradColors'); box.innerHTML = ''
+    const colors = bg.gradient.colors
+    const count = Math.max(3, Math.min(8, colors.length))
+    for (let i = 0; i < count; i++) {
+      const val = toHex6(colors[i] || colors[colors.length - 1] || '#ffffff')
+      const wrap = document.createElement('label'); wrap.className = 'colorItem'
+      const inp = document.createElement('input'); inp.type = 'color'; inp.value = val
+      inp.oninput = () => {
+        if (!Array.isArray(bg.gradient.colors)) bg.gradient.colors = []
+        while (bg.gradient.colors.length <= i) bg.gradient.colors.push(val)
+        bg.gradient.colors[i] = inp.value
+        if (bg.gradient.colors.length < 2) bg.gradient.colors.push('#000000')
+        bg.gradient.preset = 'custom'
+        gradPresetsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', false))
+        patchBg()
+      }
+      const span = document.createElement('span'); span.textContent = '色 ' + (i + 1)
+      wrap.appendChild(inp); wrap.appendChild(span); box.appendChild(wrap)
+    }
+  }
+
+  /* ── 背景：图片 / 视频库与上传 ─────────────────────────────────── */
+  function renderMedia(kind) {
+    const box = kind === 'image' ? $('imgList') : $('vidList')
+    const items = mediaCache[kind] || []
+    const current = kind === 'image' ? bg.image : bg.video
+    box.innerHTML = ''
+    if (!items.length) {
+      const e = document.createElement('div'); e.className = 'mediaEmpty'
+      e.textContent = kind === 'image' ? '还没有图片，点下面「上传图片…」放一张进来。' : '还没有视频，点下面「上传视频…」放一段进来。'
+      box.appendChild(e); return
+    }
+    items.forEach(it => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'mediaItem' + (current === it.name ? ' on' : ''); b.title = it.name
+      if (kind === 'image') {
+        const img = document.createElement('img'); img.loading = 'lazy'; img.alt = it.name
+        img.src = '/api/media-file?name=' + encodeURIComponent(it.name) + '&t=' + TOKEN
+        b.appendChild(img)
+      } else {
+        const ic = document.createElement('span'); ic.className = 'vidIcon'; ic.textContent = '🎬'
+        const nm = document.createElement('span'); nm.className = 'vidName'; nm.textContent = it.name
+        b.appendChild(ic); b.appendChild(nm)
+      }
+      b.onclick = () => {
+        if (kind === 'image') bg.image = it.name; else bg.video = it.name
+        bg.mode = kind === 'image' ? 'image' : 'video'
+        patchBg(); renderBg(); renderMedia(kind)
+      }
+      box.appendChild(b)
+    })
+  }
+  async function loadMedia(kind) {
+    try {
+      const r = await api('/api/media?kind=' + kind)
+      mediaCache[kind] = r.items || []
+      renderMedia(kind)
+    } catch {}
+  }
+  async function uploadMedia(kind, file) {
+    if (!file || uploading) return
+    uploading = true
+    const msg = kind === 'image' ? $('imgUpMsg') : $('vidUpMsg')
+    msg.textContent = '上传中…'
+    try {
+      const r = await api('/api/upload?kind=' + kind + '&filename=' + encodeURIComponent(file.name), {
+        method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file
+      })
+      if (kind === 'image') { bg.image = r.name; bg.mode = 'image' } else { bg.video = r.name; bg.mode = 'video' }
+      patchBg(); renderBg(); await loadMedia(kind)
+      msg.textContent = '已上传并选中'
+      setTimeout(() => { if (msg.textContent === '已上传并选中') msg.textContent = '' }, 2200)
+    } catch (e) {
+      msg.textContent = '上传失败：' + e.message
+    } finally { uploading = false }
+  }
+  $('imgUploadBtn').onclick = () => $('imgFile').click()
+  $('vidUploadBtn').onclick = () => $('vidFile').click()
+  $('imgFile').onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; uploadMedia('image', f) }
+  $('vidFile').onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; uploadMedia('video', f) }
+
+  /* ── 背景：滑杆 ───────────────────────────────────────────────── */
+  function bindRange(id, valId, key, fmt) {
+    const el = $(id)
+    el.addEventListener('input', () => {
+      const n = Math.round(Number(el.value))
+      if (!Number.isFinite(n)) return
+      if (key.indexOf('.') >= 0) {
+        const [a, b] = key.split('.'); bg[a][b] = n
+      } else bg[key] = n
+      $(valId).textContent = fmt ? fmt(n) : String(n)
+      patchBg()
+    })
+  }
+  bindRange('angleRange', 'angleVal', 'gradient.angle', v => v + '°')
+  bindRange('zoomRange', 'zoomVal', 'zoom', v => v + '%')
+  bindRange('posXRange', 'posXVal', 'posX')
+  bindRange('posYRange', 'posYVal', 'posY')
+  bindRange('opacityRange', 'opacityVal', 'opacity', v => v + '%')
+  bindRange('scrimRange', 'scrimVal', 'scrim', v => v + '%')
+  bindRange('uiRange', 'uiVal', 'ui', v => v + '%')
+  $('flowChk').onchange = (e) => { bg.gradient.flow = !!e.target.checked; patchBg() }
+  $('posReset').onclick = () => { bg.zoom = 100; bg.posX = 0; bg.posY = 0; patchBg(); renderBg() }
+
+  /* ── 文字颜色 ─────────────────────────────────────────────────── */
+  const txModesEl = $('textModes')
+  TEXT_MODES.forEach(m => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'segBtn'; b.dataset.mode = m.id; b.textContent = m.name
+    b.onclick = () => { tx.textMode = m.id; patchTx(); renderTx() }
+    txModesEl.appendChild(b)
+  })
+  const txEdgesEl = $('textEdges')
+  TEXT_EDGES.forEach(m => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'segBtn'; b.dataset.edge = m.id; b.textContent = m.name
+    b.onclick = () => { tx.textEdge = m.id; patchTx(); renderTx() }
+    txEdgesEl.appendChild(b)
+  })
+  const swEl = $('textSwatches')
+  TEXT_SWATCHES.forEach(c => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'sw'; b.style.background = c; b.title = c; b.dataset.color = c
+    b.onclick = () => setTextColor(c)
+    swEl.appendChild(b)
+  })
+  function setTextColor(c) {
+    if (!HEX_RE.test(String(c))) return
+    tx.textColor = String(c).toLowerCase()
+    if (tx.textMode !== 'solid') tx.textMode = 'solid'
+    patchTx(); renderTx()
+  }
+  $('textColorPick').oninput = (e) => setTextColor(e.target.value)
+  $('textHexApply').onclick = () => {
+    const v = $('textHex').value.trim()
+    if (!HEX_RE.test(v)) { toast('颜色写 #RRGGBB 这样，比如 #ffd166'); return }
+    setTextColor(v.toLowerCase())
+  }
+  $('textHex').onkeydown = (e) => { if (e.key === 'Enter') $('textHexApply').click() }
+
+  function renderTextPreview() {
+    const p = $('textPreview')
+    p.style.color = ''
+    p.style.background = ''
+    p.style.webkitBackgroundClip = ''
+    p.style.backgroundClip = ''
+    p.style.webkitTextFillColor = ''
+    p.style.textShadow = 'none'
+    p.style.webkitTextStroke = ''
+    if (tx.textMode === 'solid') p.style.color = tx.textColor
+    else if (tx.textMode === 'auto') p.style.color = '#e8e8ee'
+    else if (tx.textMode === 'rainbow') {
+      p.style.background = 'linear-gradient(90deg,#ff8fa3,#ffd166,#b8f2a6,#7ee8fa,#c4b5fd,#ff8fa3)'
+      p.style.webkitBackgroundClip = 'text'; p.style.backgroundClip = 'text'; p.style.webkitTextFillColor = 'transparent'
+    } else if (tx.textMode === 'aurora') {
+      p.style.background = 'linear-gradient(90deg,#7ee8fa,#b8f2a6,#ff9ebc,#c4b5fd,#7ee8fa)'
+      p.style.webkitBackgroundClip = 'text'; p.style.backgroundClip = 'text'; p.style.webkitTextFillColor = 'transparent'
+    } else if (tx.textMode === 'neon') {
+      p.style.color = '#ffd6ea'
+      p.style.textShadow = '0 0 6px #ff6fb5, 0 0 14px #8ecbff'
+    }
+    if (tx.textEdge === 'soft') p.style.textShadow = '0 1px 3px rgba(0,0,0,.85)'
+    else if (tx.textEdge === 'stroke') {
+      const hex = toHex6(tx.textColor).slice(1)
+      const n = parseInt(hex, 16)
+      const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255
+      const darkText = tx.textMode === 'solid' && lum < 0.32
+      const c = darkText ? 'rgba(255,255,255,.92)' : 'rgba(0,0,0,.9)'
+      p.style.textShadow = `-1px -1px 0 ${c},1px -1px 0 ${c},-1px 1px 0 ${c},1px 1px 0 ${c},0 0 5px ${c}`
+    }
+  }
+
+  /* ── 渲染 ─────────────────────────────────────────────────────── */
+  function renderBg() {
+    bgModesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.mode === bg.mode))
+    $('bgOffHint').classList.toggle('hide', bg.mode !== 'off')
+    $('bgGradBox').classList.toggle('hide', bg.mode !== 'gradient')
+    $('bgMediaBox').classList.toggle('hide', !(bg.mode === 'image' || bg.mode === 'video'))
+    gradPresetsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.preset === bg.gradient.preset))
+    if (bg.mode === 'gradient') renderGradColors()
+    $('angleRange').value = bg.gradient.angle; $('angleVal').textContent = bg.gradient.angle + '°'
+    $('flowChk').checked = !!bg.gradient.flow
+    $('zoomRange').value = bg.zoom; $('zoomVal').textContent = bg.zoom + '%'
+    $('posXRange').value = bg.posX; $('posXVal').textContent = String(bg.posX)
+    $('posYRange').value = bg.posY; $('posYVal').textContent = String(bg.posY)
+    $('opacityRange').value = bg.opacity; $('opacityVal').textContent = bg.opacity + '%'
+    $('scrimRange').value = bg.scrim; $('scrimVal').textContent = bg.scrim + '%'
+    $('uiRange').value = bg.ui; $('uiVal').textContent = bg.ui + '%'
+    $('imgPickLabel').textContent = '选图片' + (bg.image ? '（当前：' + bg.image + '）' : '')
+    $('vidPickLabel').textContent = '选视频' + (bg.video ? '（当前：' + bg.video + '）' : '')
+    if (bg.mode === 'image' || bg.mode === 'video') { renderMedia('image'); renderMedia('video') }
+  }
+  function renderTx() {
+    txModesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.mode === tx.textMode))
+    txEdgesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.edge === tx.textEdge))
+    swEl.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.color === tx.textColor))
+    $('textColorPick').value = toHex6(tx.textColor)
+    $('textHex').value = tx.textColor
+    $('textSolidBox').style.opacity = tx.textMode === 'solid' ? '1' : '.72'
+    renderTextPreview()
+  }
+  function renderAll() { renderBg(); renderTx(); updatePin() }
+
+  /* ── 与宿主同步 ───────────────────────────────────────────────── */
+  let lastSig = JSON.stringify([bg, tx])
+  function applyRemote(s) {
+    let changed = false
+    if (s.bg && typeof s.bg === 'object') {
+      const n = normBg(s.bg); if (JSON.stringify(n) !== JSON.stringify(bg)) { bg = n; changed = true }
+    }
+    if (s.text && typeof s.text === 'object') {
+      const n = normTx(s.text); if (JSON.stringify(n) !== JSON.stringify(tx)) { tx = n; changed = true }
+    }
+    if (typeof s.seq === 'number') seq = s.seq
+    if (typeof s.alwaysOnTop === 'boolean' && s.alwaysOnTop !== alwaysOnTop) { alwaysOnTop = s.alwaysOnTop; updatePin() }
+    if (s.focus && s.focus !== lastFocusSeen) {
+      lastFocusSeen = s.focus
+      if (s.focus === 'bg' || s.focus === 'text') switchTab(s.focus)
+    }
+    if (changed) { lastSig = JSON.stringify([bg, tx]); renderBg(); renderTx() }
+  }
+  async function loadState(force) {
+    try {
+      const s = await api('/api/state')
+      if (force || Date.now() >= dirtyUntil) applyRemote(s)
+      setConn(true)
+    } catch { setConn(false) }
+  }
+  setInterval(() => {
+    if (document.visibilityState === 'hidden') return
+    if (Date.now() < dirtyUntil) return
+    loadState(false)
+  }, 1000)
+
+  /* 心跳 + 记住小窗位置/大小 */
+  async function heartbeat() {
+    try {
+      const r = await api('/api/heartbeat', { method: 'POST' })
+      if (typeof r.seq === 'number') seq = r.seq
+      setConn(true)
+    } catch { setConn(false) }
+  }
+  setInterval(heartbeat, 1500)
+  heartbeat()
+
+  let lastBounds = ''
+  setInterval(() => {
+    if (document.visibilityState === 'hidden') return
+    if (!Number.isFinite(window.outerWidth) || window.outerWidth < 300 || window.outerHeight < 300) return
+    const b = { x: Math.round(window.screenX), y: Math.round(window.screenY), w: Math.round(window.outerWidth), h: Math.round(window.outerHeight) }
+    const k = JSON.stringify(b)
+    if (k === lastBounds) return
+    lastBounds = k
+    api('/api/bounds', { method: 'POST', headers: { 'content-type': 'application/json' }, body: k }).catch(() => {})
+  }, 1300)
+
+  window.addEventListener('beforeunload', () => {
+    try { navigator.sendBeacon('/api/closed?t=' + TOKEN) } catch {}
+  })
+
+  /* ── 启动 ─────────────────────────────────────────────────────── */
+  renderAll()
+  loadState(true)
+  loadMedia('image')
+  loadMedia('video')
+  document.title = 'DSH 外观设置'
+})()
+</script>
+</body>
+</html>

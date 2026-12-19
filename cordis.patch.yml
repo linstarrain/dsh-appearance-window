@@ -1,0 +1,4 @@
+# dsh-appearance-window：DSH 外观设置独立小窗（背景 + 文字颜色）
+- insert:
+    - id: dsh-appearance-window
+      name: 'dsh-appearance-window'
