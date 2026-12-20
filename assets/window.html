@@ -41,6 +41,8 @@
   .subbox { margin-top: 9px; padding: 10px; border-radius: 10px; background: var(--card2); border: 1px solid rgba(255,255,255,.055); }
   .subbox.hide, .hide { display: none !important; }
   .note { font-size: 11px; color: var(--muted); line-height: 17px; margin-top: 5px; }
+  .mediaMeta.warn { color: #ffb86b; }
+  .mediaMeta.good { color: var(--ok); }
   input[type=range] { width: 100%; accent-color: #ff9ebc; height: 18px; margin: 0; cursor: pointer; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 9px; }
   .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 11px; color: #dfe3ec; background: #202431; cursor: pointer; }
@@ -113,6 +115,7 @@
           <button type="button" class="btn" id="imgUploadBtn">＋ 上传图片…</button>
           <span id="imgUpMsg" class="note"></span>
         </div>
+        <div id="imgMeta" class="note mediaMeta">原样保存、不缩图不转码；动图糊多是文件本身太小，建议宽度 ≥ 1920。</div>
         <div class="label mt" id="vidPickLabel" style="margin-top:12px">选视频</div>
         <div class="mediaList" id="vidList"></div>
         <div class="uploadRow">
@@ -326,6 +329,29 @@
   }
 
   /* ── 背景：图片 / 视频库与上传 ─────────────────────────────────── */
+  function fmtBytes(n) {
+    if (!Number.isFinite(n) || n <= 0) return ''
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(n >= 10 * 1024 * 1024 ? 0 : 1) + ' MB'
+    return Math.max(1, Math.round(n / 1024)) + ' KB'
+  }
+  function imgMetaInfo(it) {
+    if (!it) return { text: '原样保存、不缩图不转码；动图糊多是文件本身太小，建议宽度 ≥ 1920。', cls: '' }
+    const size = fmtBytes(it.size)
+    if (!it.width || !it.height) return { text: '当前图：' + it.name + (size ? ' · ' + size : '') + ' — 原样保存、不缩放', cls: '' }
+    const dim = it.width + '×' + it.height + (size ? ' · ' + size : '')
+    const scale = Math.max(1280 / it.width, 800 / it.height)
+    const times = scale >= 2 ? scale.toFixed(0) : scale.toFixed(1)
+    if (scale >= 2.5) return { text: '当前图：' + dim + ' — 太小，铺满窗口约放大 ' + times + ' 倍会糊；请换高清原图（建议宽度 ≥ 1920）', cls: 'warn' }
+    if (scale >= 1.5) return { text: '当前图：' + dim + ' — 偏小，铺满窗口约放大 ' + times + ' 倍，近看可能糊；建议换宽度 ≥ 1920', cls: '' }
+    return { text: '当前图：' + dim + ' — 尺寸够用，想更清晰可换宽度 ≥ 1920 的原图', cls: 'good' }
+  }
+  function updateImgMeta() {
+    const el = $('imgMeta'); if (!el) return
+    const cur = (mediaCache.image || []).find(x => x.name === bg.image) || (bg.image ? { name: bg.image } : null)
+    const info = imgMetaInfo(cur)
+    el.textContent = info.text
+    el.className = 'note mediaMeta' + (info.cls ? ' ' + info.cls : '')
+  }
   function renderMedia(kind) {
     const box = kind === 'image' ? $('imgList') : $('vidList')
     const items = mediaCache[kind] || []
@@ -361,6 +387,7 @@
       const r = await api('/api/media?kind=' + kind)
       mediaCache[kind] = r.items || []
       renderMedia(kind)
+      if (kind === 'image') updateImgMeta()
     } catch {}
   }
   async function uploadMedia(kind, file) {
@@ -374,8 +401,10 @@
       })
       if (kind === 'image') { bg.image = r.name; bg.mode = 'image' } else { bg.video = r.name; bg.mode = 'video' }
       patchBg(); renderBg(); await loadMedia(kind)
-      msg.textContent = '已上传并选中'
-      setTimeout(() => { if (msg.textContent === '已上传并选中') msg.textContent = '' }, 2200)
+      const dim = kind === 'image' && r.width && r.height ? '（' + r.width + '×' + r.height + '）' : ''
+      const small = kind === 'image' && r.width && r.width < 1280 ? ' · 这张偏小，铺满会糊，建议换高清原图' : ''
+      msg.textContent = '已上传并选中' + dim + small
+      setTimeout(() => { if (msg.textContent === '已上传并选中' + dim + small) msg.textContent = '' }, 3200)
     } catch (e) {
       msg.textContent = '上传失败：' + e.message
     } finally { uploading = false }
@@ -494,7 +523,7 @@
     $('uiRange').value = bg.ui; $('uiVal').textContent = bg.ui + '%'
     $('imgPickLabel').textContent = '选图片' + (bg.image ? '（当前：' + bg.image + '）' : '')
     $('vidPickLabel').textContent = '选视频' + (bg.video ? '（当前：' + bg.video + '）' : '')
-    if (bg.mode === 'image' || bg.mode === 'video') { renderMedia('image'); renderMedia('video') }
+    if (bg.mode === 'image' || bg.mode === 'video') { renderMedia('image'); renderMedia('video'); updateImgMeta() }
   }
   function renderTx() {
     txModesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.mode === tx.textMode))
