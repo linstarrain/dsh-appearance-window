@@ -108,6 +108,8 @@
         <div class="colors" id="gradColors"></div>
         <div class="row2"><div class="label"><span>角度</span><b id="angleVal">135°</b></div><input type="range" id="angleRange" min="0" max="360" step="1"></div>
         <label class="check"><input type="checkbox" id="flowChk"><span>慢慢流动（动态渐变）</span></label>
+        <div class="row2"><div class="label"><span>流动速度</span><b id="flowSpeedVal">100%</b></div><input type="range" id="flowSpeedRange" min="20" max="500" step="5"></div>
+        <div class="note">100% 是原来的速度；20% 很慢，500% 很快（先勾「慢慢流动」才看得到变化）。</div>
       </div>
       <div id="bgMediaBox" class="subbox hide">
         <div class="label" id="imgPickLabel">选图片</div>
@@ -202,7 +204,8 @@
       gradient: {
         preset: pre ? pre.id : 'custom', colors,
         angle: Math.round(clamp(g.angle, 0, 360, pre ? pre.angle : 135)),
-        flow: g.flow !== false
+        flow: g.flow !== false,
+        flowSpeed: Math.round(clamp(g.flowSpeed, 20, 500, 100))
       },
       image: typeof s.image === 'string' ? s.image : '',
       video: typeof s.video === 'string' ? s.video : '',
@@ -331,7 +334,7 @@
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'chip'; b.dataset.preset = p.id; b.textContent = p.name
     b.onclick = () => {
-      bg.gradient = { preset: p.id, colors: p.colors.slice(), angle: p.angle, flow: p.flow }
+      bg.gradient = { preset: p.id, colors: p.colors.slice(), angle: p.angle, flow: p.flow, flowSpeed: bg.gradient.flowSpeed || 100 }
       patchBg(); renderBg()
     }
     gradPresetsEl.appendChild(b)
@@ -464,6 +467,7 @@
     })
   }
   bindRange('angleRange', 'angleVal', 'gradient.angle', v => v + '°')
+  bindRange('flowSpeedRange', 'flowSpeedVal', 'gradient.flowSpeed', v => v + '%')
   bindRange('zoomRange', 'zoomVal', 'zoom', v => v + '%')
   bindRange('posXRange', 'posXVal', 'posX')
   bindRange('posYRange', 'posYVal', 'posY')
@@ -551,6 +555,7 @@
     if (bg.mode === 'gradient') renderGradColors()
     $('angleRange').value = bg.gradient.angle; $('angleVal').textContent = bg.gradient.angle + '°'
     $('flowChk').checked = !!bg.gradient.flow
+    $('flowSpeedRange').value = bg.gradient.flowSpeed; $('flowSpeedVal').textContent = bg.gradient.flowSpeed + '%'
     $('zoomRange').value = bg.zoom; $('zoomVal').textContent = bg.zoom + '%'
     $('posXRange').value = bg.posX; $('posXVal').textContent = String(bg.posX)
     $('posYRange').value = bg.posY; $('posYVal').textContent = String(bg.posY)
