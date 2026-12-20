@@ -9,8 +9,11 @@ param(
   [int]$Height = 0,
   [int]$Topmost = 1,
   [int]$FitSide = 0,
-  [int]$TimeoutMs = 9000
+  [int]$TimeoutMs = 9000,
+  [int]$IncludeHidden = 0
 )
+
+$script:IncludeHidden = ($IncludeHidden -eq 1)
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -TypeDefinition @"
@@ -30,8 +33,8 @@ public class DshAppearanceWin32 {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
   public struct RECT { public int Left, Top, Right, Bottom; }
-  public static bool Match(IntPtr h, string part, string procName) {
-    if(!IsWindowVisible(h)) return false;
+  public static bool Match(IntPtr h, string part, string procName, bool includeHidden) {
+    if(!includeHidden && !IsWindowVisible(h)) return false;
     var sb = new StringBuilder(512);
     GetWindowText(h, sb, sb.Capacity);
     string t = sb.ToString();
@@ -45,18 +48,31 @@ public class DshAppearanceWin32 {
     }
     return true;
   }
-  public static IntPtr FindWindowByTitle(string part, string procName) {
+  public static IntPtr FindWindowByTitle(string part, string procName, bool includeHidden) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if(Match(h, part, procName)) { found = h; return false; }
+      if(Match(h, part, procName, includeHidden)) { found = h; return false; }
       return true;
     }, IntPtr.Zero);
     return found;
   }
-  public static IntPtr[] FindAllByTitle(string part, string procName) {
+  public static IntPtr FindLargestWindow(string part, string procName, bool includeHidden) {
+    IntPtr best = IntPtr.Zero;
+    long bestArea = -1;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if(Match(h, part, procName, includeHidden)) {
+        RECT r; GetWindowRect(h, out r);
+        long area = (long)(r.Right - r.Left) * (r.Bottom - r.Top);
+        if(area > bestArea) { bestArea = area; best = h; }
+      }
+      return true;
+    }, IntPtr.Zero);
+    return best;
+  }
+  public static IntPtr[] FindAllByTitle(string part, string procName, bool includeHidden) {
     var list = new List<IntPtr>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if(Match(h, part, procName)) list.Add(h);
+      if(Match(h, part, procName, includeHidden)) list.Add(h);
       return true;
     }, IntPtr.Zero);
     return list.ToArray();
@@ -72,11 +88,12 @@ function Get-Rect([IntPtr]$h) {
 
 function Find-Target([int]$timeout) {
   $deadline = (Get-Date).AddMilliseconds($timeout)
+  $inc = ($script:IncludeHidden -eq $true)
   while ($true) {
-    $h = [DshAppearanceWin32]::FindWindowByTitle($Title, $ProcessName)
+    $h = [DshAppearanceWin32]::FindWindowByTitle($Title, $ProcessName, $inc)
     if ($h -ne [IntPtr]::Zero) { return $h }
     if ((Get-Date) -ge $deadline) { return [IntPtr]::Zero }
-    Start-Sleep -Milliseconds 180
+    Start-Sleep -Milliseconds 140
   }
 }
 
@@ -85,9 +102,17 @@ function Out-Json($obj) {
 }
 
 if ($Action -eq 'closeall') {
-  $all = [DshAppearanceWin32]::FindAllByTitle($Title, $ProcessName)
+  $all = [DshAppearanceWin32]::FindAllByTitle($Title, $ProcessName, $true)
   foreach ($h in $all) { [void][DshAppearanceWin32]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
   Out-Json @{ ok = $true; closed = $all.Length }
+  exit 0
+}
+
+if ($Action -eq 'hide') {
+  $h = Find-Target 2500
+  if ($h -eq [IntPtr]::Zero) { Out-Json @{ ok = $false; error = 'window not found'; action = 'hide' }; exit 1 }
+  [void][DshAppearanceWin32]::ShowWindow($h, 0)
+  Out-Json @{ ok = $true; action = 'hide' }
   exit 0
 }
 
@@ -128,7 +153,7 @@ if ($Action -eq 'place') {
     $x = $X
     $y = $Y
   } else {
-    $mainH = [DshAppearanceWin32]::FindWindowByTitle('DeepSeek Harness', '')
+    $mainH = [DshAppearanceWin32]::FindLargestWindow('DeepSeek Harness', '', $false)
     if ($mainH -eq [IntPtr]::Zero) {
       $p = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'DeepSeek Harness' -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
       if ($p) { $mainH = [IntPtr]$p.MainWindowHandle }
@@ -157,7 +182,9 @@ if ($Action -eq 'place') {
   $x = [Math]::Max($wa.Left + 8, [Math]::Min($x, $wa.Left + $wa.Width - $w - 8))
   $y = [Math]::Max($wa.Top + 8, [Math]::Min($y, $wa.Top + $wa.Height - $h - 8))
   $ins = if ($Topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
-  [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, $x, $y, $w, $h, 0x0050)
+  if (-not [DshAppearanceWin32]::IsWindowVisible($hwnd)) { [void][DshAppearanceWin32]::ShowWindow($hwnd, 5) }
+  [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, $x, $y, $w, $h, 0x0060)
+  [void][DshAppearanceWin32]::SetForegroundWindow($hwnd)
   $r = Get-Rect $hwnd
   Out-Json @{ ok = $true; action = 'place'; x = $r.x; y = $r.y; width = $r.w; height = $r.h; topmost = $Topmost; work = @{ left = $wa.Left; top = $wa.Top; width = $wa.Width; height = $wa.Height } }
   exit 0

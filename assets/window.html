@@ -73,6 +73,19 @@
   .preview { margin-top: 11px; padding: 10px 11px; border-radius: 9px; background: #15171f; border: 1px dashed var(--line); text-align: center; font-size: 15px; line-height: 22px; color: #fff; }
   .toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 12px; transition: all .18s ease; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 99; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* 嵌进主设置窗时：去掉独立小窗的标题栏，页面更宽，两栏排开 */
+  body.embedded header.bar { display: none !important; }
+  body.embedded .tabs { top: 0; padding: 14px 20px 0; background: #12141b; z-index: 10; gap: 8px; }
+  body.embedded .tab { padding: 10px 12px; font-size: 13.5px; border-radius: 10px; }
+  body.embedded main { padding: 14px 20px 32px; }
+  body.embedded .card { padding: 16px 16px 18px; margin-bottom: 14px; border-radius: 14px; }
+  body.embedded .note { font-size: 12px; line-height: 19px; margin-top: 7px; }
+  body.embedded .label { font-size: 12.5px; line-height: 22px; }
+  body.embedded #sec-text.on { max-width: 760px; margin: 0 auto; }
+  @media (min-width: 760px) {
+    body.embedded #sec-bg.on { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .9fr); gap: 16px; align-items: start; }
+    body.embedded #sec-bg.on .card { margin-bottom: 0; }
+  }
 </style>
 </head>
 <body>
@@ -163,6 +176,9 @@
   'use strict'
   const TOKEN = '__DSH_TOKEN__'
   const SESSION = '__DSH_SESSION__'
+  const QS = new URLSearchParams(location.search)
+  const EMBEDDED = QS.get('embedded') === '1'
+  if (EMBEDDED) document.body.classList.add('embedded')
   const BG_PRESETS = [
     { id: 'aurora', name: '极光', colors: ['#0b2a3a', '#0f766e', '#7c3aed', '#db2777'], angle: 125, flow: true },
     { id: 'dusk', name: '晚霞', colors: ['#2b1055', '#7597de', '#f6a6b2', '#ffd08a'], angle: 150, flow: true },
@@ -274,6 +290,12 @@
     $('sec-text').classList.toggle('on', which === 'text')
   }
   tabs.forEach(t => { t.onclick = () => switchTab(t.dataset.tab) })
+  if (QS.get('focus') === 'text') switchTab('text')
+  else if (EMBEDDED) switchTab('bg')
+  window.addEventListener('message', (ev) => {
+    const d = ev && ev.data
+    if (d && d.type === 'dshAppearanceFocus') switchTab(d.focus === 'text' ? 'text' : 'bg')
+  })
   function updatePin() {
     const b = $('pinBtn')
     b.classList.toggle('on', alwaysOnTop)
