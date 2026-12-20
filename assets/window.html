@@ -257,18 +257,38 @@
   }
   function markDirty() { dirtyUntil = Date.now() + 1300 }
 
-  function patchBg() {
-    markDirty()
-    const payload = JSON.stringify({ plugin: 'bg', state: clone(bg) })
-    api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
-      .then(r => { seq = r.seq; setConn(true) }).catch(() => setConn(false))
+  /* 小窗改动合并发送：首个改动立即发，拖动时最多每 24ms 发一次最新值，尾值必达
+     本地控件/数字先即时更新，不等网络；主窗口靠宿主长轮询拿到改动后立刻套用 */
+  const patchQueue = {
+    bg: { timer: null, pending: false, sending: false, lastAt: 0 },
+    text: { timer: null, pending: false, sending: false, lastAt: 0 },
   }
-  function patchTx() {
-    markDirty()
-    const payload = JSON.stringify({ plugin: 'text', state: clone(tx) })
-    api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
-      .then(r => { seq = r.seq; setConn(true) }).catch(() => setConn(false))
+  function armPatch(plugin) {
+    const q = patchQueue[plugin]
+    if (q.sending || q.timer || !q.pending) return
+    const wait = Math.max(0, 24 - (Date.now() - q.lastAt))
+    q.timer = setTimeout(() => { q.timer = null; flushPatch(plugin) }, wait)
   }
+  function queuePatch(plugin) {
+    markDirty()
+    const q = patchQueue[plugin]
+    q.pending = true
+    armPatch(plugin)
+  }
+  function flushPatch(plugin) {
+    const q = patchQueue[plugin]
+    if (q.sending || !q.pending) return
+    q.pending = false
+    q.sending = true
+    q.lastAt = Date.now()
+    const payload = JSON.stringify({ plugin, state: clone(plugin === 'bg' ? bg : tx) })
+    api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
+      .then(r => { seq = r.seq; setConn(true) })
+      .catch(() => setConn(false))
+      .finally(() => { q.sending = false; armPatch(plugin) })
+  }
+  function patchBg() { queuePatch('bg') }
+  function patchTx() { queuePatch('text') }
 
   /* ── 顶部标签页 / 置顶 ─────────────────────────────────────────── */
   const tabs = Array.from(document.querySelectorAll('.tab'))
@@ -437,6 +457,11 @@
       $(valId).textContent = fmt ? fmt(n) : String(n)
       patchBg()
     })
+    el.addEventListener('change', () => {
+      const q = patchQueue.bg
+      if (q.timer) { clearTimeout(q.timer); q.timer = null }
+      if (!q.sending) flushPatch('bg')
+    })
   }
   bindRange('angleRange', 'angleVal', 'gradient.angle', v => v + '°')
   bindRange('zoomRange', 'zoomVal', 'zoom', v => v + '%')
@@ -599,6 +624,14 @@
   }, 1300)
 
   window.addEventListener('beforeunload', () => {
+    for (const plugin of ['bg', 'text']) {
+      const q = patchQueue[plugin]
+      if (!q || !q.pending) continue
+      try {
+        const body = JSON.stringify({ plugin, state: clone(plugin === 'bg' ? bg : tx) })
+        navigator.sendBeacon('/api/patch?t=' + TOKEN, new Blob([body], { type: 'application/json' }))
+      } catch {}
+    }
     try { navigator.sendBeacon('/api/closed?t=' + TOKEN + '&wid=' + encodeURIComponent(WID)) } catch {}
   })
 

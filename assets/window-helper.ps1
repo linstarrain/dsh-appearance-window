@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$Action = 'place',
   [string]$Title = 'DSH 外观设置',
   [string]$ProcessName = 'msedge',
@@ -80,115 +80,169 @@ public class DshAppearanceWin32 {
 }
 "@
 
+function Get-Field($obj, [string]$name, $default) {
+  if ($null -eq $obj) { return $default }
+  if ($obj -is [System.Collections.IDictionary]) {
+    if ($obj.Contains($name) -and $null -ne $obj[$name]) { return $obj[$name] }
+    return $default
+  }
+  $p = $obj.PSObject.Properties[$name]
+  if ($null -eq $p -or $null -eq $p.Value) { return $default }
+  return $p.Value
+}
+
 function Get-Rect([IntPtr]$h) {
   $r = New-Object DshAppearanceWin32+RECT
   [void][DshAppearanceWin32]::GetWindowRect($h, [ref]$r)
   return [pscustomobject]@{ x = $r.Left; y = $r.Top; w = ($r.Right - $r.Left); h = ($r.Bottom - $r.Top) }
 }
 
-function Find-Target([int]$timeout) {
+function Find-Target([string]$title, [string]$procName, [int]$timeout, [bool]$includeHidden) {
   $deadline = (Get-Date).AddMilliseconds($timeout)
-  $inc = ($script:IncludeHidden -eq $true)
   while ($true) {
-    $h = [DshAppearanceWin32]::FindWindowByTitle($Title, $ProcessName, $inc)
+    $h = [DshAppearanceWin32]::FindWindowByTitle($title, $procName, $includeHidden)
     if ($h -ne [IntPtr]::Zero) { return $h }
     if ((Get-Date) -ge $deadline) { return [IntPtr]::Zero }
-    Start-Sleep -Milliseconds 140
+    Start-Sleep -Milliseconds 80
   }
 }
 
-function Out-Json($obj) {
-  $obj | ConvertTo-Json -Compress -Depth 4
-}
+function Invoke-HelperAction($req) {
+  $act = [string](Get-Field $req 'Action' 'place')
+  $title = [string](Get-Field $req 'Title' 'DSH 外观设置')
+  $procName = [string](Get-Field $req 'ProcessName' 'msedge')
+  $side = [string](Get-Field $req 'Side' 'auto')
+  $x0 = [int](Get-Field $req 'X' -999999)
+  $y0 = [int](Get-Field $req 'Y' -999999)
+  $width = [int](Get-Field $req 'Width' 0)
+  $height = [int](Get-Field $req 'Height' 0)
+  $topmost = [int](Get-Field $req 'Topmost' 1)
+  $fitSide = [int](Get-Field $req 'FitSide' 0)
+  $timeoutMs = [int](Get-Field $req 'TimeoutMs' 9000)
+  $inc = ([int](Get-Field $req 'IncludeHidden' 0) -eq 1)
 
-if ($Action -eq 'closeall') {
-  $all = [DshAppearanceWin32]::FindAllByTitle($Title, $ProcessName, $true)
-  foreach ($h in $all) { [void][DshAppearanceWin32]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
-  Out-Json @{ ok = $true; closed = $all.Length }
-  exit 0
-}
-
-if ($Action -eq 'hide') {
-  $h = Find-Target 2500
-  if ($h -eq [IntPtr]::Zero) { Out-Json @{ ok = $false; error = 'window not found'; action = 'hide' }; exit 1 }
-  [void][DshAppearanceWin32]::ShowWindow($h, 0)
-  Out-Json @{ ok = $true; action = 'hide' }
-  exit 0
-}
-
-$hwnd = Find-Target $(if ($Action -eq 'place') { $TimeoutMs } else { 2500 })
-if ($hwnd -eq [IntPtr]::Zero) {
-  Out-Json @{ ok = $false; error = 'window not found'; action = $Action; title = $Title }
-  exit 1
-}
-
-if ($Action -eq 'focus') {
-  [void][DshAppearanceWin32]::ShowWindow($hwnd, 9)
-  [void][DshAppearanceWin32]::SetForegroundWindow($hwnd)
-  if ($Topmost -ge 0) {
-    $ins = if ($Topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
-    [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, 0, 0, 0, 0, 0x0013)
+  if ($act -eq 'closeall') {
+    $all = [DshAppearanceWin32]::FindAllByTitle($title, $procName, $true)
+    foreach ($h in $all) { [void][DshAppearanceWin32]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) }
+    return @{ ok = $true; closed = $all.Length }
   }
-  $r = Get-Rect $hwnd
-  Out-Json @{ ok = $true; action = 'focus'; x = $r.x; y = $r.y; width = $r.w; height = $r.h }
-  exit 0
-}
 
-if ($Action -eq 'topmost') {
-  $ins = if ($Topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
-  $ok = [DshAppearanceWin32]::SetWindowPos($hwnd, $ins, 0, 0, 0, 0, 0x0013)
-  Out-Json @{ ok = [bool]$ok; action = 'topmost'; topmost = $Topmost }
-  exit 0
-}
+  if ($act -eq 'hide') {
+    $h = Find-Target $title $procName 2500 $inc
+    if ($h -eq [IntPtr]::Zero) { return @{ ok = $false; error = 'window not found'; action = 'hide' } }
+    [void][DshAppearanceWin32]::ShowWindow($h, 0)
+    return @{ ok = $true; action = 'hide' }
+  }
 
-if ($Action -eq 'place') {
-  $r0 = Get-Rect $hwnd
-  $screen = [System.Windows.Forms.Screen]::FromHandle($hwnd)
-  $wa = $screen.WorkingArea
-  $w = if ($Width -gt 0) { $Width } else { 480 }
-  $h = if ($Height -gt 0) { $Height } else { 840 }
-  $w = [Math]::Min($w, [Math]::Max(300, $wa.Width - 16))
-  $h = [Math]::Min($h, [Math]::Max(320, $wa.Height - 16))
-  if ($X -ne -999999 -and $Y -ne -999999) {
-    $x = $X
-    $y = $Y
-  } else {
-    $mainH = [DshAppearanceWin32]::FindLargestWindow('DeepSeek Harness', '', $false)
-    if ($mainH -eq [IntPtr]::Zero) {
-      $p = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'DeepSeek Harness' -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-      if ($p) { $mainH = [IntPtr]$p.MainWindowHandle }
+  $waitMs = if ($act -eq 'place') { $timeoutMs } else { 2500 }
+  $hwnd = Find-Target $title $procName $waitMs $inc
+  if ($hwnd -eq [IntPtr]::Zero) {
+    return @{ ok = $false; error = 'window not found'; action = $act; title = $title }
+  }
+
+  if ($act -eq 'focus') {
+    [void][DshAppearanceWin32]::ShowWindow($hwnd, 9)
+    [void][DshAppearanceWin32]::SetForegroundWindow($hwnd)
+    if ($topmost -ge 0) {
+      $ins = if ($topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
+      [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, 0, 0, 0, 0, 0x0013)
     }
-    if ($mainH -ne [IntPtr]::Zero) {
-      $mr = Get-Rect $mainH
-      $freeLeft = $mr.x - $wa.Left
-      $freeRight = ($wa.Left + $wa.Width) - ($mr.x + $mr.w)
-      if ($Side -eq 'left') { $useLeft = $true }
-      elseif ($Side -eq 'right') { $useLeft = $false }
-      else { $useLeft = ($freeLeft -gt $freeRight) }
-      if ($FitSide -eq 1 -and $X -eq -999999) {
-        $avail = if ($useLeft) { $freeLeft } else { $freeRight }
-        if ($avail -gt 120) {
-          $fit = [Math]::Max(420, $avail - 24)
-          if ($w -gt $fit) { $w = $fit }
-        }
-      }
-      if ($useLeft) { $x = $mr.x - $w - 12 } else { $x = $mr.x + $mr.w + 12 }
-      $y = $mr.y + [int](($mr.h - $h) / 2)
+    $r = Get-Rect $hwnd
+    return @{ ok = $true; action = 'focus'; x = $r.x; y = $r.y; width = $r.w; height = $r.h }
+  }
+
+  if ($act -eq 'topmost') {
+    $ins = if ($topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
+    $ok = [DshAppearanceWin32]::SetWindowPos($hwnd, $ins, 0, 0, 0, 0, 0x0013)
+    return @{ ok = [bool]$ok; action = 'topmost'; topmost = $topmost }
+  }
+
+  if ($act -eq 'place') {
+    $r0 = Get-Rect $hwnd
+    $screen = [System.Windows.Forms.Screen]::FromHandle($hwnd)
+    $wa = $screen.WorkingArea
+    $w = if ($width -gt 0) { $width } else { 480 }
+    $h = if ($height -gt 0) { $height } else { 840 }
+    $w = [Math]::Min($w, [Math]::Max(300, $wa.Width - 16))
+    $h = [Math]::Min($h, [Math]::Max(320, $wa.Height - 16))
+    if ($x0 -ne -999999 -and $y0 -ne -999999) {
+      $x = $x0
+      $y = $y0
     } else {
-      $x = $wa.Left + [int](($wa.Width - $w) / 2)
-      $y = $wa.Top + [int](($wa.Height - $h) / 2)
+      $mainH = [DshAppearanceWin32]::FindLargestWindow('DeepSeek Harness', '', $false)
+      if ($mainH -eq [IntPtr]::Zero) {
+        $p = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'DeepSeek Harness' -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+        if ($p) { $mainH = [IntPtr]$p.MainWindowHandle }
+      }
+      if ($mainH -ne [IntPtr]::Zero) {
+        $mr = Get-Rect $mainH
+        $freeLeft = $mr.x - $wa.Left
+        $freeRight = ($wa.Left + $wa.Width) - ($mr.x + $mr.w)
+        if ($side -eq 'left') { $useLeft = $true }
+        elseif ($side -eq 'right') { $useLeft = $false }
+        else { $useLeft = ($freeLeft -gt $freeRight) }
+        if ($fitSide -eq 1 -and $x0 -eq -999999) {
+          $avail = if ($useLeft) { $freeLeft } else { $freeRight }
+          if ($avail -gt 120) {
+            $fit = [Math]::Max(420, $avail - 24)
+            if ($w -gt $fit) { $w = $fit }
+          }
+        }
+        if ($useLeft) { $x = $mr.x - $w - 12 } else { $x = $mr.x + $mr.w + 12 }
+        $y = $mr.y + [int](($mr.h - $h) / 2)
+      } else {
+        $x = $wa.Left + [int](($wa.Width - $w) / 2)
+        $y = $wa.Top + [int](($wa.Height - $h) / 2)
+      }
     }
+    $x = [Math]::Max($wa.Left + 8, [Math]::Min($x, $wa.Left + $wa.Width - $w - 8))
+    $y = [Math]::Max($wa.Top + 8, [Math]::Min($y, $wa.Top + $wa.Height - $h - 8))
+    $ins = if ($topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
+    if (-not [DshAppearanceWin32]::IsWindowVisible($hwnd)) { [void][DshAppearanceWin32]::ShowWindow($hwnd, 5) }
+    [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, $x, $y, $w, $h, 0x0060)
+    [void][DshAppearanceWin32]::SetForegroundWindow($hwnd)
+    $r = Get-Rect $hwnd
+    return @{ ok = $true; action = 'place'; x = $r.x; y = $r.y; width = $r.w; height = $r.h; topmost = $topmost; work = @{ left = $wa.Left; top = $wa.Top; width = $wa.Width; height = $wa.Height } }
   }
-  $x = [Math]::Max($wa.Left + 8, [Math]::Min($x, $wa.Left + $wa.Width - $w - 8))
-  $y = [Math]::Max($wa.Top + 8, [Math]::Min($y, $wa.Top + $wa.Height - $h - 8))
-  $ins = if ($Topmost -eq 1) { [IntPtr](-1) } else { [IntPtr](-2) }
-  if (-not [DshAppearanceWin32]::IsWindowVisible($hwnd)) { [void][DshAppearanceWin32]::ShowWindow($hwnd, 5) }
-  [void][DshAppearanceWin32]::SetWindowPos($hwnd, $ins, $x, $y, $w, $h, 0x0060)
-  [void][DshAppearanceWin32]::SetForegroundWindow($hwnd)
-  $r = Get-Rect $hwnd
-  Out-Json @{ ok = $true; action = 'place'; x = $r.x; y = $r.y; width = $r.w; height = $r.h; topmost = $Topmost; work = @{ left = $wa.Left; top = $wa.Top; width = $wa.Width; height = $wa.Height } }
+
+  return @{ ok = $false; error = 'unknown action'; action = $act }
+}
+
+if ($Action -eq 'serve') {
+  try {
+    [Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
+    [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+  } catch {}
+  [Console]::Out.WriteLine((@{ ok = $true; ready = $true } | ConvertTo-Json -Compress))
+  [Console]::Out.Flush()
+  while ($true) {
+    $line = [Console]::In.ReadLine()
+    if ($null -eq $line) { break }
+    if ($line.Trim() -eq '') { continue }
+    $id = $null
+    try {
+      $req = $line | ConvertFrom-Json
+      if ($null -ne $req -and $null -ne $req.PSObject.Properties['id']) { $id = $req.id }
+      if ($null -ne $req -and [string](Get-Field $req 'Action' '') -eq 'quit') { break }
+      $res = Invoke-HelperAction $req
+      if ($null -ne $id) { $res['id'] = $id }
+    } catch {
+      $res = @{ ok = $false; error = [string]$_.Exception.Message }
+      if ($null -ne $id) { $res['id'] = $id }
+    }
+    try {
+      [Console]::Out.WriteLine(($res | ConvertTo-Json -Compress -Depth 6))
+      [Console]::Out.Flush()
+    } catch { break }
+  }
   exit 0
 }
 
-Out-Json @{ ok = $false; error = 'unknown action'; action = $Action }
-exit 2
+$req = @{
+  Action = $Action; Title = $Title; ProcessName = $ProcessName; Side = $Side
+  X = $X; Y = $Y; Width = $Width; Height = $Height; Topmost = $Topmost
+  FitSide = $FitSide; TimeoutMs = $TimeoutMs; IncludeHidden = $IncludeHidden
+}
+$result = Invoke-HelperAction $req
+[Console]::Out.WriteLine(($result | ConvertTo-Json -Compress -Depth 6))
+if ($result['ok']) { exit 0 } else { exit 1 }
