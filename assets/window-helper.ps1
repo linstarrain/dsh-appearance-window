@@ -145,8 +145,8 @@ if ($Action -eq 'place') {
   $r0 = Get-Rect $hwnd
   $screen = [System.Windows.Forms.Screen]::FromHandle($hwnd)
   $wa = $screen.WorkingArea
-  $w = if ($Width -gt 0) { $Width } else { 432 }
-  $h = if ($Height -gt 0) { $Height } else { 760 }
+  $w = if ($Width -gt 0) { $Width } else { 480 }
+  $h = if ($Height -gt 0) { $Height } else { 840 }
   $w = [Math]::Min($w, [Math]::Max(300, $wa.Width - 16))
   $h = [Math]::Min($h, [Math]::Max(320, $wa.Height - 16))
   if ($X -ne -999999 -and $Y -ne -999999) {

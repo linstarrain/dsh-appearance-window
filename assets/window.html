@@ -5,87 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSH 外观设置</title>
 <style>
-  :root { color-scheme: dark; --bg:#12141b; --card:#1b1e27; --card2:#222633; --line:rgba(255,255,255,.09); --text:#eceef5; --muted:#9aa2b1; --accent:#ff9ebc; --accent2:#8ecbff; --ok:#7ee2a8; --bad:#ff7b88; }
+  :root { color-scheme: dark; --bg:#12141b; --card:#1b1e27; --card2:#222633; --line:rgba(255,255,255,.10); --text:#eceef5; --muted:#9aa2b1; --accent:#ff9ebc; --accent2:#8ecbff; --ok:#7ee2a8; --bad:#ff7b88; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 13px; }
-  body { min-height: 100vh; }
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 8px; }
-  .bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px 11px; background: linear-gradient(180deg,#191c25 0%,#151821 100%); border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 8px rgba(126,226,168,.55); }
-  .dot.off { background: var(--bad); box-shadow: 0 0 8px rgba(255,123,136,.55); }
-  .h1 { font-size: 15px; font-weight: 600; letter-spacing: .3px; line-height: 20px; }
-  .hint { font-size: 11px; color: var(--muted); line-height: 16px; margin-top: 1px; }
-  .barBtns { display: flex; gap: 6px; flex: none; }
-  .pill { border: 1px solid var(--line); background: #252a37; color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.45; }
+  body { min-height: 100vh; background: radial-gradient(520px 260px at 100% -10%, rgba(255,158,188,.10), transparent 70%), radial-gradient(460px 280px at -5% 110%, rgba(142,203,255,.10), transparent 70%), var(--bg); }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 14px 20px 12px; background: linear-gradient(180deg,#1a1d27 0%,#151822 100%); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex: none; box-shadow: 0 0 9px rgba(126,226,168,.6); }
+  .dot.off { background: var(--bad); box-shadow: 0 0 9px rgba(255,123,136,.6); }
+  .h1 { font-size: 17px; font-weight: 700; letter-spacing: .4px; line-height: 22px; white-space: nowrap; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 17px; margin-top: 2px; }
+  .barBtns { display: flex; gap: 8px; flex: none; }
+  .pill { border: 1px solid var(--line); background: #252a37; color: var(--text); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; line-height: 16px; cursor: pointer; white-space: nowrap; }
   .pill:hover { background: #2f3546; }
   .pill.on { border-color: rgba(255,158,188,.55); background: rgba(255,158,188,.16); color: #ffd0df; }
-  .tabs { display: flex; gap: 6px; padding: 10px 14px 0; position: sticky; top: 55px; z-index: 9; background: var(--bg); }
-  .tab { flex: 1; border: 1px solid var(--line); background: #1a1d26; color: var(--muted); border-radius: 9px; padding: 8px 10px; font: inherit; font-size: 13px; cursor: pointer; }
-  .tab.on { background: linear-gradient(135deg, rgba(255,158,188,.2), rgba(142,203,255,.17)); color: #fff; border-color: rgba(255,158,188,.45); font-weight: 600; }
-  main { padding: 12px 14px 24px; }
+  .tabs { display: flex; gap: 8px; padding: 14px 20px 0; position: sticky; top: 68px; z-index: 19; background: var(--bg); }
+  .tab { flex: 1; border: 1px solid var(--line); background: #191d27; color: var(--muted); border-radius: 11px; padding: 11px 12px; font: inherit; font-size: 13.5px; line-height: 19px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .tab:hover { color: #e8ebf4; border-color: rgba(255,255,255,.18); }
+  .tab.on { background: linear-gradient(135deg, rgba(255,158,188,.22), rgba(142,203,255,.18)); color: #fff; border-color: rgba(255,158,188,.5); font-weight: 600; }
+  main { padding: 16px 20px 32px; }
   .sec { display: none; }
   .sec.on { display: block; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 13px; margin-bottom: 10px; }
-  .label { font-size: 12px; color: #d7dbe6; line-height: 20px; }
-  .label b { color: var(--accent); font-weight: 600; margin-left: 4px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 6px; }
-  .row2 { margin: 9px 0 4px; }
-  .row2 .label { display: flex; justify-content: space-between; }
-  .mt { margin-top: 12px !important; }
-  .seg { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
-  .segBtn { border: 1px solid var(--line); background: #242937; color: #cfd4e0; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; line-height: 16px; }
-  .segBtn:hover { background: #2d3344; }
-  .segBtn.on { background: linear-gradient(135deg, rgba(255,158,188,.28), rgba(142,203,255,.24)); border-color: rgba(255,158,188,.55); color: #fff; font-weight: 600; }
-  .subbox { margin-top: 9px; padding: 10px; border-radius: 10px; background: var(--card2); border: 1px solid rgba(255,255,255,.055); }
+  .card { background: linear-gradient(180deg, rgba(28,32,43,.96), rgba(24,27,37,.96)); border: 1px solid var(--line); border-radius: 15px; padding: 16px 16px 18px; margin-bottom: 14px; box-shadow: 0 5px 18px rgba(0,0,0,.16); }
+  .label { font-size: 13px; color: #e0e4ef; line-height: 22px; }
+  .label b { color: var(--accent); font-weight: 700; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 6px; }
+  .row2 { margin: 14px 0 6px; }
+  .row2 .label { display: flex; justify-content: space-between; align-items: baseline; }
+  .mt { margin-top: 16px !important; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px 0 4px; }
+  .segBtn { border: 1px solid var(--line); background: #252a38; color: #d3d8e4; border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 12.5px; line-height: 18px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .segBtn:hover { background: #2f3648; }
+  .segBtn.on { background: linear-gradient(135deg, rgba(255,158,188,.28), rgba(142,203,255,.24)); border-color: rgba(255,158,188,.58); color: #fff; font-weight: 600; }
+  .subbox { margin-top: 12px; padding: 13px 12px 14px; border-radius: 11px; background: rgba(35,40,54,.72); border: 1px solid rgba(255,255,255,.06); }
   .subbox.hide, .hide { display: none !important; }
-  .note { font-size: 11px; color: var(--muted); line-height: 17px; margin-top: 5px; }
+  .note { font-size: 12px; color: var(--muted); line-height: 19px; margin-top: 7px; }
   .mediaMeta.warn { color: #ffb86b; }
   .mediaMeta.good { color: var(--ok); }
-  input[type=range] { width: 100%; accent-color: #ff9ebc; height: 18px; margin: 0; cursor: pointer; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 9px; }
-  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; font: inherit; font-size: 11px; color: #dfe3ec; background: #202431; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: #ff9ebc; height: 22px; margin: 0; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 11px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 12px; line-height: 16px; color: #dfe3ec; background: #202431; cursor: pointer; }
   .chip:hover { border-color: rgba(255,158,188,.45); }
   .chip.on { border-color: var(--accent); background: rgba(255,158,188,.18); color: #fff; }
-  .colors { display: flex; flex-wrap: wrap; gap: 8px; margin: 3px 0 8px; }
-  .colorItem { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); }
-  input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
-  .check { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #d5dae6; margin-top: 7px; cursor: pointer; user-select: none; }
-  .check input { accent-color: #ff9ebc; width: 15px; height: 15px; }
-  .mediaList { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; max-height: 142px; overflow-y: auto; padding: 2px; }
-  .mediaItem { position: relative; border: 1px solid var(--line); border-radius: 8px; background: #171a22; color: #cfd5e3; height: 62px; padding: 3px; cursor: pointer; overflow: hidden; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-  .mediaItem img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+  .colors { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
+  .colorItem { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  input[type=color] { width: 44px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d5dae6; margin-top: 10px; cursor: pointer; user-select: none; }
+  .check input { accent-color: #ff9ebc; width: 16px; height: 16px; }
+  .mediaList { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; max-height: 198px; overflow-y: auto; padding: 2px; }
+  .mediaItem { position: relative; border: 1px solid var(--line); border-radius: 9px; background: #171a22; color: #cfd5e3; height: 78px; padding: 4px; cursor: pointer; overflow: hidden; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .mediaItem img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
   .mediaItem.on { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255,158,188,.5) inset; }
-  .mediaItem .vidIcon { font-size: 18px; line-height: 20px; }
-  .mediaItem .vidName { font-size: 9px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; }
-  .mediaEmpty { grid-column: 1 / -1; font-size: 11px; color: var(--muted); padding: 9px 3px; }
-  .uploadRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-  .btn { border: 1px dashed rgba(255,158,188,.45); background: rgba(255,158,188,.1); color: #ffd3e2; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .mediaItem .vidIcon { font-size: 20px; line-height: 22px; }
+  .mediaItem .vidName { font-size: 10px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; }
+  .mediaEmpty { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 12px 4px; }
+  .uploadRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .btn { border: 1px dashed rgba(255,158,188,.48); background: rgba(255,158,188,.1); color: #ffd3e2; border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 12.5px; line-height: 17px; cursor: pointer; }
   .btn:hover { background: rgba(255,158,188,.18); }
-  .mini { border: 1px solid var(--line); background: #272c3a; color: #dce1ec; border-radius: 6px; padding: 3px 9px; font: inherit; font-size: 11px; cursor: pointer; }
+  .mini { border: 1px solid var(--line); background: #272c3a; color: #dce1ec; border-radius: 7px; padding: 5px 11px; font: inherit; font-size: 12px; cursor: pointer; }
   .mini:hover { background: #32394d; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
-  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; padding: 0; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; margin: 10px 0; }
+  .sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); cursor: pointer; padding: 0; }
   .sw.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,158,188,.3); }
-  .hexRow { display: flex; gap: 6px; align-items: center; }
-  .hex { flex: 1; min-width: 0; background: #151821; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 12px; }
-  .preview { margin-top: 11px; padding: 10px 11px; border-radius: 9px; background: #15171f; border: 1px dashed var(--line); text-align: center; font-size: 15px; line-height: 22px; color: #fff; }
-  .toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 12px; transition: all .18s ease; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 99; }
+  .hexRow { display: flex; gap: 8px; align-items: center; }
+  .hex { flex: 1; min-width: 0; background: #151821; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12.5px; }
+  .preview { margin-top: 14px; padding: 14px 12px; border-radius: 11px; background: #15171f; border: 1px dashed var(--line); text-align: center; font-size: 16px; line-height: 24px; color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 12.5px; transition: all .18s ease; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 99; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
-  /* 嵌进主设置窗时：去掉独立小窗的标题栏，页面更宽，两栏排开 */
-  body.embedded header.bar { display: none !important; }
-  body.embedded .tabs { top: 0; padding: 14px 20px 0; background: #12141b; z-index: 10; gap: 8px; }
-  body.embedded .tab { padding: 10px 12px; font-size: 13.5px; border-radius: 10px; }
-  body.embedded main { padding: 14px 20px 32px; }
-  body.embedded .card { padding: 16px 16px 18px; margin-bottom: 14px; border-radius: 14px; }
-  body.embedded .note { font-size: 12px; line-height: 19px; margin-top: 7px; }
-  body.embedded .label { font-size: 12.5px; line-height: 22px; }
-  body.embedded #sec-text.on { max-width: 760px; margin: 0 auto; }
-  @media (min-width: 760px) {
-    body.embedded #sec-bg.on { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .9fr); gap: 16px; align-items: start; }
-    body.embedded #sec-bg.on .card { margin-bottom: 0; }
-  }
 </style>
 </head>
 <body>
@@ -93,8 +82,8 @@
   <div class="brand">
     <span class="dot" id="connDot"></span>
     <div>
-      <div class="h1">DSH 外观设置</div>
-      <div class="hint" id="hint">边看主窗口边调 · 拖动挪位置，自动记住大小</div>
+      <div class="h1">外观设置</div>
+      <div class="hint" id="hint">只调背景和文字颜色 · 边看主窗口边调</div>
     </div>
   </div>
   <div class="barBtns">
@@ -177,8 +166,7 @@
   const TOKEN = '__DSH_TOKEN__'
   const SESSION = '__DSH_SESSION__'
   const QS = new URLSearchParams(location.search)
-  const EMBEDDED = QS.get('embedded') === '1'
-  if (EMBEDDED) document.body.classList.add('embedded')
+  const WID = QS.get('wid') || ''
   const BG_PRESETS = [
     { id: 'aurora', name: '极光', colors: ['#0b2a3a', '#0f766e', '#7c3aed', '#db2777'], angle: 125, flow: true },
     { id: 'dusk', name: '晚霞', colors: ['#2b1055', '#7597de', '#f6a6b2', '#ffd08a'], angle: 150, flow: true },
@@ -265,7 +253,7 @@
     if (connected === ok) return
     connected = ok
     $('connDot').classList.toggle('off', !ok)
-    $('hint').textContent = ok ? '边看主窗口边调 · 拖动挪位置，自动记住大小' : '和 DSH 断开：回主窗口重新打开小窗'
+    $('hint').textContent = ok ? '只调背景和文字颜色 · 边看主窗口边调' : '和 DSH 断开：回主窗口重新打开小窗'
   }
   function markDirty() { dirtyUntil = Date.now() + 1300 }
 
@@ -291,11 +279,12 @@
   }
   tabs.forEach(t => { t.onclick = () => switchTab(t.dataset.tab) })
   if (QS.get('focus') === 'text') switchTab('text')
-  else if (EMBEDDED) switchTab('bg')
-  window.addEventListener('message', (ev) => {
-    const d = ev && ev.data
-    if (d && d.type === 'dshAppearanceFocus') switchTab(d.focus === 'text' ? 'text' : 'bg')
-  })
+  function applyFocus(f) {
+    if (f !== 'bg' && f !== 'text') return
+    if (f === lastFocusSeen) return
+    lastFocusSeen = f
+    switchTab(f)
+  }
   function updatePin() {
     const b = $('pinBtn')
     b.classList.toggle('on', alwaysOnTop)
@@ -570,10 +559,7 @@
     }
     if (typeof s.seq === 'number') seq = s.seq
     if (typeof s.alwaysOnTop === 'boolean' && s.alwaysOnTop !== alwaysOnTop) { alwaysOnTop = s.alwaysOnTop; updatePin() }
-    if (s.focus && s.focus !== lastFocusSeen) {
-      lastFocusSeen = s.focus
-      if (s.focus === 'bg' || s.focus === 'text') switchTab(s.focus)
-    }
+    if (s.focus) applyFocus(s.focus)
     if (changed) { lastSig = JSON.stringify([bg, tx]); renderBg(); renderTx() }
   }
   async function loadState(force) {
@@ -592,8 +578,9 @@
   /* 心跳 + 记住小窗位置/大小 */
   async function heartbeat() {
     try {
-      const r = await api('/api/heartbeat', { method: 'POST' })
+      const r = await api('/api/heartbeat?wid=' + encodeURIComponent(WID), { method: 'POST' })
       if (typeof r.seq === 'number') seq = r.seq
+      if (r.focus) applyFocus(r.focus)
       setConn(true)
     } catch { setConn(false) }
   }
@@ -612,7 +599,7 @@
   }, 1300)
 
   window.addEventListener('beforeunload', () => {
-    try { navigator.sendBeacon('/api/closed?t=' + TOKEN) } catch {}
+    try { navigator.sendBeacon('/api/closed?t=' + TOKEN + '&wid=' + encodeURIComponent(WID)) } catch {}
   })
 
   /* ── 启动 ─────────────────────────────────────────────────────── */
