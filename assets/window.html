@@ -640,12 +640,45 @@
     try { navigator.sendBeacon('/api/closed?t=' + TOKEN + '&wid=' + encodeURIComponent(WID)) } catch {}
   })
 
+  /* ── 小彩蛋（2026-12-24）────────────────────────────────────────────
+     · 开窗时同一天最多中一次（1/4 概率）在底部冒一句小话；
+     · 不弹窗、不发声、不挡操作；点一下那句话就永久关掉（几个插件共用）。
+     ──────────────────────────────────────────────────────────────── */
+  const EGG_KEY = 'dsh-egg:v1:dsh-appearance-window'
+  const EGG_OFF_KEY = 'dsh-egg:v1:off'
+  function eggToday() {
+    const d = new Date()
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate()
+  }
+  function maybeEgg() {
+    try {
+      if (localStorage.getItem(EGG_OFF_KEY)) return
+      if (localStorage.getItem(EGG_KEY) === eggToday()) return
+      if (Math.random() >= 0.25) return
+      localStorage.setItem(EGG_KEY, eggToday())
+      const el = $('toast')
+      toast('这扇小窗是仓鼠用纸箱搭的 🐹（点一下不再显示）')
+      if (toastTimer) clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => el.classList.remove('on'), 5200)
+      el.style.pointerEvents = 'auto'
+      el.style.cursor = 'pointer'
+      el.onclick = () => {
+        try { localStorage.setItem(EGG_OFF_KEY, '1') } catch {}
+        el.onclick = null
+        el.style.pointerEvents = ''
+        el.style.cursor = ''
+        toast('好，以后不冒彩蛋了')
+      }
+    } catch {}
+  }
+
   /* ── 启动 ─────────────────────────────────────────────────────── */
   renderAll()
   loadState(true)
   loadMedia('image')
   loadMedia('video')
   document.title = 'DSH 外观设置'
+  setTimeout(maybeEgg, 1200)
 })()
 </script>
 </body>
