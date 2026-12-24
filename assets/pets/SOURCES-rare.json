@@ -1,0 +1,28 @@
+{
+ "note": "稀有动物整屏游过素材（低概率触发，不进入日常宠物池）",
+ "source": "Twemoji 15.0.3 (jdecked/twemoji)",
+ "license": "CC-BY 4.0 (graphics), MIT (code)",
+ "items": [
+  {
+   "file": "rare-shark.png",
+   "name": "鲨鱼",
+   "glyph": "🦈",
+   "svg": "rare-src/1f988-shark.svg",
+   "url": "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/1f988.svg"
+  },
+  {
+   "file": "rare-croc.png",
+   "name": "鳄鱼",
+   "glyph": "🐊",
+   "svg": "rare-src/1f40a-croc.svg",
+   "url": "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/1f40a.svg"
+  },
+  {
+   "file": "rare-whale.png",
+   "name": "蓝鲸",
+   "glyph": "🐋",
+   "svg": "rare-src/1f40b-whale.svg",
+   "url": "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.0.3/assets/svg/1f40b.svg"
+  }
+ ]
+}

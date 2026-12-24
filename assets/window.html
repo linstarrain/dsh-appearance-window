@@ -21,6 +21,16 @@
   .barBtns { display: flex; gap: 8px; flex: none; }
   .pill { border: 1px solid var(--line); background: #252a37; color: var(--text); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; line-height: 16px; cursor: pointer; white-space: nowrap; }
   .pill:hover { background: #2f3546; }
+  /* 2026-12-22 通用悬停微动效：可点项轻放大 + 柔光，按下微缩；不动布局 */
+  @media (hover:hover) and (pointer:fine) {
+    button:not(:disabled), .chip, .sw { transition: transform .16s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, filter .2s ease, background .15s; transform-origin: center; }
+    button:not(:disabled):hover, .chip:hover, .sw:hover { transform: scale(1.03); filter: brightness(1.055); box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 4px 12px rgba(120,150,255,.18); }
+    button:not(:disabled):active, .chip:active, .sw:active { transform: scale(.975); transition-duration: .06s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button, .chip, .sw { transition: none !important; }
+    button:hover, .chip:hover, .sw:hover, button:active, .chip:active, .sw:active { transform: none !important; filter: none !important; box-shadow: none !important; }
+  }
   .pill.on { border-color: rgba(255,158,188,.55); background: rgba(255,158,188,.16); color: #ffd0df; }
   .tabs { display: flex; gap: 8px; padding: 14px 20px 0; position: sticky; top: 68px; z-index: 19; background: var(--bg); }
   .tab { flex: 1; border: 1px solid var(--line); background: #191d27; color: var(--muted); border-radius: 11px; padding: 11px 12px; font: inherit; font-size: 13.5px; line-height: 19px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
@@ -73,8 +83,163 @@
   .hexRow { display: flex; gap: 8px; align-items: center; }
   .hex { flex: 1; min-width: 0; background: #151821; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 12.5px; }
   .preview { margin-top: 14px; padding: 14px 12px; border-radius: 11px; background: #15171f; border: 1px dashed var(--line); text-align: center; font-size: 16px; line-height: 24px; color: #fff; }
+  .recipeChip, .paletteChip { display: inline-flex; align-items: center; gap: 6px; }
+  .paletteDots { display: inline-flex; gap: 2px; }
+  .paletteDot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
+  .glowPreview { position: relative; height: 150px; margin-top: 12px; border-radius: 13px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(135deg,#242945 0%,#3d2a4f 48%,#1d4c57 100%); }
+  .glowPreview::before { content: "实时预览（主窗口左下角同款）"; position: absolute; left: 12px; top: 9px; font-size: 11px; color: rgba(255,255,255,.68); letter-spacing: .3px; }
+  .glowMockRow { position: absolute; left: 14px; right: 14px; bottom: 24px; height: 52px; border-radius: 12px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: rgba(20,24,38,.55); border: 1px solid rgba(255,255,255,.10); overflow: visible; transition: background .2s ease, box-shadow .2s ease; z-index:1; }
+  .glowMockAvatar { position: relative; width: 24px; height: 24px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: rgba(238,243,255,.95); background: linear-gradient(145deg,rgba(28,33,52,.92),rgba(15,18,30,.88)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), inset 0 0 8px rgba(0,0,0,.35); overflow: visible; }
+  .glowMockFace { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; transition: filter .15s ease, opacity .15s ease; }
+  .glowMockName { font-size: 14px; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(8,12,26,.85); }
+  .glowPreviewStage { left: 38px !important; top: 100px !important; z-index: 0 !important; }
+  .glowPreviewDecor { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; transform: translate(-50%,-50%); pointer-events: none; z-index: 3; line-height: 0; }
+  .glowPreviewDecor > svg { width: 46px; height: 46px; display: block; overflow: visible; }
+  /* 白光三态预览：只上=向上流光；只下=头像底边向上照的柔光；both=上下两片独立流光 */
+  .glowPreview[data-light-style="below"] .glowMockRow,
+  .glowPreview[data-light-style="both"] .glowMockRow {
+    background: linear-gradient(100deg, rgba(255,255,255,.18) 0%, rgba(196,224,255,.08) 42%, rgba(22,30,54,.30) 100%);
+    border-radius: 14px 24px 24px 14px;
+    border-color: rgba(255,255,255,.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(170,214,255,.18), 0 4px 18px rgba(4,8,22,.22);
+  }
+  .glowPreview[data-light-style="above"]::after,
+  .glowPreview[data-light-style="both"]::after {
+    content: ""; position: absolute; left: 0; top: 0; width: 150px; height: 100px; pointer-events: none; z-index: 0;
+    background: radial-gradient(58% 100% at 38px 100%, rgba(255,255,255,.82) 0%, rgba(226,246,255,.52) 20%, rgba(168,216,255,.28) 44%, rgba(108,168,255,.08) 70%, transparent 88%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.66) 46%, rgba(0,0,0,.24) 74%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.66) 46%, rgba(0,0,0,.24) 74%, transparent 100%);
+    filter: blur(3px); transform-origin: 38px 100%; animation: winVeilSway 4.4s ease-in-out infinite;
+  }
+  .glowPreview[data-light-style="below"]::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 20px; height: 72px; pointer-events: none; z-index: 0;
+    background: radial-gradient(72% 100% at 24px 100%, rgba(255,255,255,.72) 0%, rgba(226,246,255,.38) 28%, rgba(168,216,255,.16) 58%, transparent 86%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.72) 42%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.72) 42%, transparent 100%);
+    filter: blur(2.4px); animation: winVeilSway 5.2s ease-in-out infinite reverse;
+  }
+  @keyframes winVeilSway { 0%,100% { transform: scaleY(.94) skewX(-2deg); opacity:.82; } 50% { transform: scaleY(1.04) skewX(2.5deg); opacity:1; } }
   .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 12.5px; transition: all .18s ease; max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 99; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .eggNote { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); z-index: 98; display: none; align-items: center; gap: 8px; max-width: calc(100vw - 28px); padding: 7px 12px; border-radius: 10px; background: rgba(25,29,40,.96); color: #fff; border: 1px solid var(--line); font-size: 12.5px; line-height: 17px; }
+  .eggNote.on { display: flex; }
+  .eggNote button { border: none; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+  .starCard { position: fixed; right: 14px; bottom: 14px; z-index: 100; width: min(316px, calc(100vw - 28px)); padding: 13px 14px; border-radius: 14px; background: #1d2130; color: #fff; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; flex-direction: column; gap: 7px; }
+  .starCard.on { display: flex; }
+  .starCard .scTitle { font-size: 13.5px; font-weight: 700; line-height: 19px; }
+  .starCard .scText { font-size: 12px; color: var(--muted); line-height: 17px; }
+  .starCard .scRepo { font-size: 11.5px; color: #bcd6ee; word-break: break-all; }
+  .starCard .scActs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .starCard a.scGo, .starCard button.scBtn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 13px; border-radius: 9px; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .starCard a.scGo { background: #f6c453; color: #18140b; border: 1px solid #ffe08a; }
+  .starCard button#starOk { flex: 1 1 auto; background: #fff; color: #141a2e; border: 2px solid #9fd4ff; }
+<!-- PREVIEW_DECOR_ANIM_START -->
+.glowPreviewDecor[data-decor="crown"] > svg{ animation:dshCrownFloat 3.8s ease-in-out infinite; transform-origin:32px 22px; }
+.glowPreviewDecor[data-decor="cloud"] > svg{ animation:dshCloudFloat 3.6s ease-in-out infinite; }
+.glowPreviewDecor[data-decor="blackhole"]{
+  width:72px; height:72px; z-index:auto !important;
+  left:calc(50% - 24.6px);
+  top:50%; transform:translate(0,-50%);
+}
+.glowPreviewDecor[data-decor="blackhole"]::before{
+  content:""; position:absolute; left:24.6px; top:36px; width:88px; height:88px; transform:translate(-50%,-50%); border-radius:50%; z-index:0;
+  background:
+    radial-gradient(circle at 48% 46%, rgba(255,218,158,.34) 0%, rgba(255,172,86,.20) 28%, rgba(255,128,52,.10) 48%, rgba(255,110,40,0) 68%),
+    radial-gradient(circle at 62% 58%, rgba(112,160,255,.16) 0%, transparent 58%);
+  pointer-events:none !important; z-index:-1;
+  animation:dshBhAuraBreath 7.4s ease-in-out infinite;
+}
+.glowPreviewDecor[data-decor="blackhole"] > svg{ width:72px; height:72px; overflow:visible; position:absolute; left:0; top:0; }
+.glowPreviewDecor[data-decor="blackhole"] > svg.dshBhBackSvg{ z-index:0; }
+.glowPreviewDecor[data-decor="blackhole"] > svg.dshBhFrontSvg{ z-index:4; }
+.glowPreview .glowMockFace{ position:relative; z-index:2; }
+.glowPreviewDecor .dshBhFlow path{ animation:dshBhFlowMove 4.2s linear infinite; }
+.glowPreviewDecor .dshBhFlow path:nth-child(2){ animation-duration:6.0s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhFlow path:nth-child(3){ animation-duration:3.3s; }
+.glowPreviewDecor .dshBhFlow path:nth-child(4){ animation-duration:4.8s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhFlow path:nth-child(5){ animation-duration:3.9s; }
+.glowPreviewDecor .dshBhFlow path:nth-child(6){ animation-duration:5.4s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhFlow path:nth-child(7){ animation-duration:4.6s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhFlow path:nth-child(8){ animation-duration:5.8s; }
+.glowPreviewDecor .dshBhArcFlow3{ animation-duration:11.2s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhPhotonDash{ animation:dshBhPhotonSpin 9.2s linear infinite; transform-origin:26px 38px; transform-box:view-box; }
+.glowPreviewDecor .dshBhHazeLayer{ animation:dshBhHazeDrift 7.4s ease-in-out infinite; }
+.glowPreviewDecor .dshBhHazeLayer2{ animation-duration:9.8s; animation-direction:reverse; animation-delay:-2.7s; }
+.glowPreviewDecor .dshBhSparkles{ animation:dshBhSpark 3.1s ease-in-out infinite; }
+.glowPreviewDecor .dshBhWarpLens{ animation:dshBhLensWarp 6.6s ease-in-out infinite; transform-origin:26px 38px; transform-box:view-box; }
+.glowPreviewDecor .dshBhTilt{ transform:translate(calc(var(--bh-dx,0) * 1.7px), calc(var(--bh-dy,0) * 1.7px)) rotate(calc(var(--bh-dx,0) * 1.5deg)); transform-origin:26px 38px; transform-box:view-box; transition:transform .16s ease-out; }
+.glowPreviewDecor:hover .dshBhTilt{ filter:drop-shadow(calc(var(--bh-dx,0) * -2px) calc(var(--bh-dy,0) * -2px) 3px rgba(165,205,255,.45)); }
+.glowPreviewDecor .dshBhAuraShift{ transform:translate(calc(var(--bh-dx,0) * 3px), calc(var(--bh-dy,0) * 3px)); transition:transform .16s ease-out; }
+@keyframes dshBhPhotonSpin{ to{ transform:rotate(-360deg); } }
+@keyframes dshBhHazeDrift{ 0%,100%{ transform:translate(-2.6px,.25px); opacity:.78; } 50%{ transform:translate(2.6px,-.2px); opacity:1; } }
+
+.glowPreviewDecor .dshBhArcFlow{ animation:dshBhArcMove 6.0s linear infinite; }
+.glowPreviewDecor .dshBhArcFlow2{ animation-duration:8.6s; animation-direction:reverse; }
+.glowPreviewDecor .dshBhInfall path{ animation:dshBhInfallMove 2.7s linear infinite; }
+.glowPreviewDecor .dshBhInfall path:nth-child(2){ animation-duration:3.3s; animation-delay:-.9s; }
+.glowPreviewDecor .dshBhInfall path:nth-child(3){ animation-duration:2.9s; animation-delay:-1.6s; }
+.glowPreviewDecor .dshBhInfall path:nth-child(4){ animation-duration:3.8s; animation-delay:-2.1s; }
+.glowPreviewDecor .dshBhInfall path:nth-child(5){ animation-duration:3.1s; animation-delay:-1.2s; }
+.glowPreviewDecor .dshBhInfall path:nth-child(6){ animation-duration:3.6s; animation-delay:-2.5s; }
+.glowPreviewDecor .dshBhGrid{ animation:dshBhGridSpin 28s linear infinite; transform-origin:26px 38px; transform-box:view-box; }
+.glowPreviewDecor .dshBhRingPulse{ animation:dshBhRingPulse 2.9s ease-in-out infinite; transform-origin:26px 38px; transform-box:view-box; }
+.glowPreviewDecor .dshBhBreath{ animation:dshBhBreath 6.2s ease-in-out infinite; transform-origin:26px 40px; transform-box:view-box; }
+.glowPreviewDecor .dshBhRipple{ animation:dshBhRipple 16s linear infinite; transform-origin:26px 38px; transform-box:view-box; }
+.glowPreviewDecor .dshBhLensBack,.glowPreviewDecor .dshBhLensFront{ animation:dshBhLensWarp 6.6s ease-in-out infinite; transform-origin:26px 40px; transform-box:view-box; }
+.glowPreviewDecor .dshBhLensGlint{ animation:dshBhGlint 4.2s ease-in-out infinite; transform-origin:26px 40px; transform-box:view-box; }
+.glowPreviewDecor .dshBhDust{ animation:dshBhDust 3.8s ease-in-out infinite; }
+.glowPreviewDecor .dshBhSpark{ animation:dshBhSpark 2.8s ease-in-out infinite; transform-origin:43px 20px; transform-box:view-box; }
+@keyframes dshBhFlowMove{ from{ stroke-dashoffset:0; } to{ stroke-dashoffset:-74; } }
+@keyframes dshBhArcMove{ from{ stroke-dashoffset:0; } to{ stroke-dashoffset:-78; } }
+@keyframes dshBhInfallMove{ from{ stroke-dashoffset:0; } to{ stroke-dashoffset:-64; } }
+@keyframes dshBhRingPulse{ 0%,100%{ opacity:.86; transform:scale(.985); } 50%{ opacity:1; transform:scale(1.022); } }
+@keyframes dshBhBreath{ 0%,100%{ transform:scale(1); opacity:.88; } 50%{ transform:scale(1.028); opacity:1; } }
+@keyframes dshBhRipple{ from{ stroke-dashoffset:0; transform:rotate(0deg); } to{ stroke-dashoffset:-70; transform:rotate(360deg); } }
+@keyframes dshBhGridSpin{ 0%{ transform:rotate(0deg) scale(1); opacity:.82; } 50%{ transform:rotate(180deg) scale(1.022); opacity:1; } 100%{ transform:rotate(360deg) scale(1); opacity:.82; } }
+@keyframes dshBhLensWarp{
+  0%,100%{ transform:scale(1,1) rotate(0deg); opacity:1; }
+  25%{ transform:scale(1.014,.982) rotate(.5deg); opacity:.97; }
+  50%{ transform:scale(.99,1.016) rotate(-.4deg); opacity:1; }
+  75%{ transform:scale(1.008,.992) rotate(.25deg); opacity:.96; }
+}
+@keyframes dshBhGlint{ 0%,100%{ opacity:.72; transform:translateY(0) scale(.99); } 50%{ opacity:1; transform:translateY(-.6px) scale(1.025); } }
+@keyframes dshBhDust{ 0%,100%{ opacity:.58; transform:translateY(0); } 50%{ opacity:1; transform:translateY(-1px); } }
+@keyframes dshBhSpark{ 0%,100%{ opacity:.25; transform:scale(.65) rotate(0deg); } 50%{ opacity:.98; transform:scale(1.12) rotate(18deg); } }
+@keyframes dshBhAuraBreath{ 0%,100%{ opacity:.78; transform:translate(-50%,-50%) scale(.97); } 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.04); } }
+@keyframes dshCloudFloat{ 0%,100%{ transform:translateY(0) translateX(0); } 50%{ transform:translateY(-2.6px) translateX(1px); } }
+@keyframes dshCrownFloat{ 0%,100%{ transform:translateY(0) rotate(-2deg); } 50%{ transform:translateY(-2px) rotate(2deg); } }
+/* 云/树/花/星星等头像装饰的持续动效（不挡脸，纯 CSS/SMIL） */
+.glowPreviewDecor .dshDecoCloudShift{ animation:dshDecoCloudShift 5.2s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoSway{ transform-box:fill-box; transform-origin:50% 100%; animation:dshDecoSway 3.4s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoBloom{ transform-box:fill-box; transform-origin:50% 50%; animation:dshDecoBloom 2.8s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoSpark{ animation:dshDecoSpark 2.4s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoOrbit{ transform-origin:32px 32px; transform-box:view-box; animation:dshDecoOrbit 24s linear infinite; }
+.glowPreviewDecor .dshDecoStar{ transform-box:fill-box; transform-origin:50% 50%; animation:dshDecoTwinkle 2.2s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoFloat{ animation:dshDecoFloat 3.6s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoWiggle{ transform-box:fill-box; transform-origin:50% 100%; animation:dshDecoWiggle 3.0s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoPulse{ transform-box:fill-box; transform-origin:50% 65%; animation:dshDecoPulse 2.4s ease-in-out infinite; }
+.glowPreviewDecor .dshDecoSpin{ transform-origin:32px 32px; transform-box:view-box; animation:dshDecoOrbit 11s linear infinite; }
+.glowPreviewDecor .dshDecoFlutter{ transform-box:fill-box; transform-origin:50% 50%; animation:dshDecoFlutter .95s ease-in-out infinite; }
+@keyframes dshDecoCloudShift{ 0%,100%{ transform:translateX(-1.2px); } 50%{ transform:translateX(1.4px); } }
+@keyframes dshDecoSway{ 0%,100%{ transform:rotate(-2.4deg); } 50%{ transform:rotate(2.4deg); } }
+@keyframes dshDecoBloom{ 0%,100%{ transform:scale(.94); } 50%{ transform:scale(1.08); } }
+@keyframes dshDecoSpark{ 0%,100%{ opacity:.35; } 50%{ opacity:1; } }
+@keyframes dshDecoOrbit{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+@keyframes dshDecoTwinkle{ 0%,100%{ opacity:.35; transform:scale(.72) rotate(-8deg); } 50%{ opacity:1; transform:scale(1.15) rotate(8deg); } }
+@keyframes dshDecoFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-2.2px); } }
+@keyframes dshDecoWiggle{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(3deg); } }
+@keyframes dshDecoPulse{ 0%,100%{ transform:scale(.96); } 50%{ transform:scale(1.06); } }
+@keyframes dshDecoFlutter{ 0%,100%{ transform:scaleX(1) rotate(0deg); } 50%{ transform:scaleX(.52) rotate(-4deg); } }
+
+
+/* 外观窗预览用：黑洞 96px，与主窗口同比例；核心对准头像，头像 z-index 2 在黑核上方不盖脸 */
+.glowPreviewDecor[data-decor="blackhole"]{ width:96px; height:96px; z-index:1; left:calc(50% - 32.84px); top:calc(50% - 48px); transform:none; }
+.glowPreviewDecor[data-decor="blackhole"] > svg{ width:96px; height:96px; }
+.glowPreviewDecor[data-decor="blackhole"]::before{ width:118px; height:118px; left:32.8px; top:48px; }
+.glowMockRow:has(.glowPreviewDecor[data-decor="blackhole"]) .glowMockName{ margin-left:28px; }
+.glowPreviewDecor[data-decor="none"]{ display:none !important; }
+
+<!-- PREVIEW_DECOR_ANIM_END -->
 </style>
 </head>
 <body>
@@ -83,7 +248,7 @@
     <span class="dot" id="connDot"></span>
     <div>
       <div class="h1">外观设置</div>
-      <div class="hint" id="hint">只调背景和文字颜色 · 边看主窗口边调</div>
+      <div class="hint" id="hint">只调背景、文字颜色和左下角 DLC · 边看主窗口边调</div>
     </div>
   </div>
   <div class="barBtns">
@@ -92,8 +257,9 @@
   </div>
 </header>
 <nav class="tabs">
-  <button type="button" class="tab on" data-tab="bg">背景（渐变 / 图片 / 视频）</button>
+  <button type="button" class="tab on" data-tab="bg">背景</button>
   <button type="button" class="tab" data-tab="text">文字颜色</button>
+  <button type="button" class="tab" data-tab="glow">✨ DLC</button>
 </nav>
 <main>
   <section id="sec-bg" class="sec on">
@@ -104,8 +270,13 @@
       <div id="bgGradBox" class="subbox hide">
         <div class="label">渐变预设</div>
         <div class="chips" id="gradPresets"></div>
-        <div class="label">自己调颜色（最多 3 个颜色可改）</div>
+        <div class="label">自己调颜色（6 色起，最多 8 色；每个色位都能单独改）</div>
         <div class="colors" id="gradColors"></div>
+        <div class="row" style="margin:2px 0 8px; justify-content:flex-start; gap:8px">
+          <button type="button" class="mini" id="gradAddColor">＋ 加一个颜色</button>
+          <button type="button" class="mini" id="gradRemoveColor">－ 少一个颜色</button>
+          <span class="note" id="gradColorCount" style="margin:0">6 个色位（最多 8）</span>
+        </div>
         <div class="row2"><div class="label"><span>角度</span><b id="angleVal">135°</b></div><input type="range" id="angleRange" min="0" max="360" step="1"></div>
         <label class="check"><input type="checkbox" id="flowChk"><span>慢慢流动（动态渐变）</span></label>
         <div class="row2"><div class="label"><span>流动速度</span><b id="flowSpeedVal">100%</b></div><input type="range" id="flowSpeedRange" min="20" max="500" step="5"></div>
@@ -141,6 +312,14 @@
       <div class="row2"><div class="label"><span>界面玻璃</span><b id="uiVal">0%</b></div><input type="range" id="uiRange" min="0" max="100" step="1"></div>
       <div class="note">界面玻璃 0 = 全透明；设置页 / 设置弹窗会保持实底，不会叠字。</div>
     </div>
+    <div class="card">
+      <div class="label">Wallpaper Engine</div>
+      <div class="row" style="justify-content:flex-start; gap:8px; flex-wrap:wrap">
+        <button type="button" class="btn" id="weExportBtn">导出到 Wallpaper Engine</button>
+        <span id="weExportMsg" class="note" style="margin:0"></span>
+      </div>
+      <div class="note">把现在的背景（渐变 / 图片 / 视频）做成一张本地网页壁纸，点一次就更新好；在 Wallpaper Engine 的「本地壁纸」里选 “DSH-BG · 当前模式”。</div>
+    </div>
   </section>
   <section id="sec-text" class="sec">
     <div class="card">
@@ -156,12 +335,96 @@
       </div>
       <div class="row mt"><div class="label">保底（亮背景也认得出）</div></div>
       <div class="seg" id="textEdges"></div>
-      <div class="note">阴影 / 描边会自动跟着字亮暗选黑白，花背景上也认得出。</div>
+      <div class="seg" id="textTones" style="margin-top:8px"></div>
+      <div class="note">动态字色已放慢并收窄明暗幅度，默认带黑柔光描边；「柔和」更稳，「标准」稍快更亮。阴影 / 描边会自动跟着字亮暗选黑白，花背景上也认得出。</div>
       <div id="textPreview" class="preview">预览：DSH 聊天文字 Example 123</div>
+    </div>
+  </section>
+  <section id="sec-glow" class="sec">
+    <div class="card">
+      <div class="label">左下角白光样式 · 三选一（① 只上 / ② 只下 / ③ 上下都有）</div>
+      <div class="chips" id="glowStyles"></div>
+      <div class="note" id="glowStyleDesc"></div>
+      <div class="note">点一下直接切主窗口：只影响左下角/侧栏下部，不挡头像、会话条、滚动和点击；鼠标移入侧栏会淡一些（约一半亮度）。</div>
+    </div>
+    <div class="card">
+      <div class="label">白光动态 · 八种 + 关（流动白光 / 渐变流光 / 心碎流星雨 / 星尘流光 / 柔光呼吸 / 极光帘幕 / 星尘上升 / 棱镜渐变）</div>
+      <div class="chips" id="glowLightMotions"></div>
+      <div class="note" id="glowLightMotionDesc"></div>
+      <div class="note">所有动态都直接叠在上面选中的 DLC 三样式上，走宽幅渐变连续流动；速度可在下方「细调 → 速度」一起调。选「关掉光」只留头像和宠物。</div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="glowMusicChk"><span>白光随音乐律动（可选：页面里有音频在播时随节拍柔亮；没音乐保持原动态；不乱接管播放器声音）</span></label>
+    </div>
+    <div class="card">
+      <div class="label">头像装饰 · 100 款（含「无」，全部原创矢量；只放外圈 / 上沿，不盖脸）</div>
+      <div class="chips" id="glowAvatarDecors" style="max-height:190px;overflow:auto;padding-right:4px"></div>
+      <div class="note" id="glowAvatarDecorDesc"></div>
+      <div class="row2" style="margin-top:10px"><div class="label"><span>头像亮度（默认 100% 自然，不暗沉）</span><b id="glowAvatarBrightVal">100%</b></div><input type="range" id="glowAvatarBrightRange" min="30" max="150" step="1"></div>
+      <div class="note">只调左下角头像图片的透明度 / 亮度 / 饱和度，不改原头像文件；50% 偏暗、100% 自然、150% 更亮。账号行小长方形背景会跟头像同源（白头像→白底；有图→同图淡出；无图→统一底色）；100 款头像装饰全部带矢量/实时动效，侧栏拉宽拉窄不糊。</div>
+    </div>
+    <div class="card">
+      <div class="label">会动纸片小动物 · 透明贴纸梗图 42 种 + 经典梗图 11 种（共 53）· 默认 4 只 · 上限 15</div>
+      <label class="check"><input type="checkbox" id="glowPetsChk"><span>显示小动物（纸片宠物，默认 4 只，不自动繁殖；超过上限不会再加）</span></label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="glowPetMotionChk"><span>宠物动画总开关（关掉＝只静止摆着：不动、不互动、不探头，几乎不占资源）</span></label>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="glowPetPlayChk"><span>互动与整屏探头（打架→烟散→长时间冷却后随机复活；2–3 只挤屏探头；大脸贴屏/四边伸头/角落/横穿；可关、有冷却、不挡输入）</span></label>
+      <div class="row2" style="margin-top:10px"><div class="label"><span>数量（1–15，默认 4；分类不足自动从混养池补齐）</span><b id="glowPetCountVal">4</b></div><input type="range" id="glowPetCountRange" min="1" max="15" step="1"></div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="glowPetRandomChk"><span>随机数量（平时 3–5 只，偶尔热闹到 12–15 只，约 15 秒后自动散回少的；固定数量仍可用）</span></label>
+      <div class="label" style="margin-top:8px">活动频率</div>
+      <div class="chips" id="glowPetRates" style="margin-top:4px"></div>
+      <div class="row mt"><div class="label" id="glowPetGroupLabel">全部混养</div><button type="button" class="mini" id="glowPetCycle">换一组</button></div>
+      <div class="row mt"><div class="label">整屏透明层（独立置顶，播完自动退）</div><button type="button" class="mini" id="glowPetTestOverlay">试一次整屏探头</button></div>
+      <div class="note">窗口内 49 种小动作 + 7 种整屏动作（大脸贴屏、四边探头、角落、横穿）；低概率偶遇鲨鱼/鳄鱼/蓝鲸大只平滑游过。动画关掉或窗口不在前台不会触发，不联网不挡输入；素材来源见 assets/pets/SOURCES*.json。</div>
+    </div>
+    <div class="card">
+      <div class="label">附加动态（可选）· 选一个配方</div>
+      <div class="chips" id="glowRecipes"></div>
+      <div class="note" id="glowDesc"></div>
+      <div class="glowPreview" id="glowPreview" data-light-style="below">
+        <div class="glowMockRow"><span class="glowMockAvatar"><span id="glowPreviewDecor" class="glowPreviewDecor" aria-hidden="true"></span><span id="glowPreviewFace" class="glowMockFace">👤</span></span><span class="glowMockName">林星雨 ›</span></div>
+        <i id="glowPreviewStage" class="gxStage glowPreviewStage" aria-hidden="true"></i>
+      </div>
+      <div class="note">预览用主窗口同一套 glow-core 代码；动态配方只做小动画，放在头像/账号后面，不再盖脸或抢主 DLC。</div>
+    </div>
+    <div class="card">
+      <div class="label">颜色 / 色板</div>
+      <div class="chips" id="glowPalettes"></div>
+      <div class="row" style="margin-top:8px"><div class="label">自选颜色（会切到「自选」色板）</div><input type="color" id="glowColorPick" title="自选 DLC 颜色"></div>
+      <div class="hexRow">
+        <input class="hex" id="glowHex" placeholder="#ffd6ea" maxlength="9">
+        <button type="button" class="mini" id="glowHexApply">用这个色</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">细调</div>
+      <div class="row2"><div class="label"><span>速度</span><b id="glowSpeedVal">100%</b></div><input type="range" id="glowSpeedRange" min="20" max="300" step="5"></div>
+      <div class="row2"><div class="label"><span id="glowCountLabel">数量 / 密度</span><b id="glowCountVal">2</b></div><input type="range" id="glowCountRange" min="1" max="24" step="1"></div>
+      <div class="row2"><div class="label"><span>大小</span><b id="glowSizeVal">100%</b></div><input type="range" id="glowSizeRange" min="60" max="180" step="1"></div>
+      <div class="row2"><div class="label"><span>亮度 / 透明</span><b id="glowBrightVal">100%</b></div><input type="range" id="glowBrightRange" min="30" max="160" step="1"></div>
+      <div class="row mt"><div class="label">轨迹 / 位置</div><button type="button" class="mini" id="glowPosReset">复位位置</button></div>
+      <div class="seg" id="glowPaths"></div>
+      <div class="row2"><div class="label"><span>位置 · 左右</span><b id="glowPosXVal">0</b></div><input type="range" id="glowPosXRange" min="-40" max="40" step="1"></div>
+      <div class="row2"><div class="label"><span>位置 · 上下</span><b id="glowPosYVal">0</b></div><input type="range" id="glowPosYRange" min="-40" max="40" step="1"></div>
+      <label class="check"><input type="checkbox" id="glowTwinkleChk"><span>闪动（星星 / 窗灯呼吸）</span></label>
+      <label class="check"><input type="checkbox" id="glowSwayChk"><span>摆动（花 / 树 / 玩偶轻摇）</span></label>
+      <div class="row mt"><div class="label">当前配方重置</div><button type="button" class="mini" id="glowRecipeReset">恢复该配方默认</button></div>
+    </div>
+    <div class="card">
+      <div class="label">想加新效果？</div>
+      <div class="note">这套是「通用画法 + 可扩展定义」：DLC 三样式在 LIGHT_STYLE_LIST（registerLightStyle）、头像装饰在 AVATAR_DECOR_LIST（registerAvatarDecor，SVG 矢量）、动物小装饰在 PET_GROUPS（REAL_PETS + LEGACY_PETS，梗图/猫狗素材）、动态配方在 RECIPE_LIST（registerRecipe）；以后加新款只加一条定义 + 素材/一层 CSS，外观窗按钮会自动出现。</div>
     </div>
   </section>
 </main>
 <div id="toast" class="toast"></div>
+  <div id="eggNote" class="eggNote"><span id="eggText"></span><button type="button" id="eggOff">不再显示</button></div>
+  <div id="starCard" class="starCard" role="dialog" aria-label="给 dsh-appearance-window 点个 Star">
+    <div class="scTitle">觉得好用的话，去 GitHub 点个 Star 吧 ⭐</div>
+    <div class="scText">这扇小窗顺手的话，给个小 Star 就算支持啦～</div>
+    <div class="scRepo">github.com/linstarrain/dsh-appearance-window</div>
+    <div class="scActs">
+      <a class="scGo" id="starGo" href="https://github.com/linstarrain/dsh-appearance-window" target="_blank" rel="noopener noreferrer">去 Star</a>
+      <button type="button" class="scBtn" id="starOk">知道了，不再提醒</button>
+    </div>
+  </div>
+<script src="/glow-core.js?t=__DSH_TOKEN__"></script>
 <script>
 (() => {
   'use strict'
@@ -169,19 +432,49 @@
   const SESSION = '__DSH_SESSION__'
   const QS = new URLSearchParams(location.search)
   const WID = QS.get('wid') || ''
+  const G = window.__dshGlowCore || null
+  const normGlow = (raw) => G ? G.normalize(raw) : (raw && typeof raw === 'object' ? raw : { recipe: 'off', palette: 'custom', color: '#ffffff', speed: 100, count: 1, size: 100, brightness: 100, path: 'float', twinkle: false, sway: false, posX: 0, posY: 0, lightStyle: 'below', lightMotion: 'stream', lightMusic: false, avatarDecor: 'none', avatarBrightness: 100, pets: false, petGroup: 0, petCount: 4, petCountRandom: false, petMotion: true, petPlay: true, petRate: 2 })
   const BG_PRESETS = [
-    { id: 'aurora', name: '极光', colors: ['#0b2a3a', '#0f766e', '#7c3aed', '#db2777'], angle: 125, flow: true },
-    { id: 'dusk', name: '晚霞', colors: ['#2b1055', '#7597de', '#f6a6b2', '#ffd08a'], angle: 150, flow: true },
-    { id: 'sakura', name: '粉橘奶白', colors: ['#ffb3c7', '#ff9f7a', '#ffe9d6'], angle: 135, flow: true },
-    { id: 'violet', name: '紫蓝', colors: ['#1b1f4b', '#5b3fa8', '#5eead4'], angle: 135, flow: true },
-    { id: 'neon', name: '霓虹', colors: ['#12002e', '#e11d74', '#00d4ff'], angle: 120, flow: true },
-    { id: 'mint', name: '薄荷海', colors: ['#0f3443', '#34e89e', '#8fd3f4'], angle: 140, flow: true },
+    { id: 'aurora', name: '极光', colors: ['#071e2c', '#0b3b4a', '#0f766e', '#4f6ee8', '#7c3aed', '#db2777'], angle: 125, flow: true },
+    { id: 'dusk', name: '晚霞', colors: ['#1a0b3d', '#2b1055', '#5e4bb2', '#7597de', '#f6a6b2', '#ffd08a'], angle: 150, flow: true },
+    { id: 'sakura', name: '粉橘奶白', colors: ['#ffd0dc', '#ffb3c7', '#ff9f7a', '#ffd6b0', '#ffe9d6', '#fff6ef'], angle: 135, flow: true },
+    { id: 'violet', name: '紫蓝', colors: ['#10143a', '#1b1f4b', '#3b2d7e', '#5b3fa8', '#4ecdc4', '#5eead4'], angle: 135, flow: true },
+    { id: 'neon', name: '霓虹', colors: ['#12002e', '#3b0a4f', '#e11d74', '#ff5f9e', '#00d4ff', '#7be7ff'], angle: 120, flow: true },
+    { id: 'mint', name: '薄荷海', colors: ['#0f3443', '#145a5a', '#34e89e', '#73f0c2', '#8fd3f4', '#d6f7ff'], angle: 140, flow: true },
     { id: 'rainbow', name: '彩虹流', colors: ['#f9a8d4', '#fde68a', '#a7f3d0', '#93c5fd', '#c4b5fd', '#f9a8d4'], angle: 135, flow: true },
-    { id: 'ember', name: '炉火', colors: ['#1a0b0b', '#7c2d12', '#f59e0b'], angle: 160, flow: false }
+    { id: 'ember', name: '炉火', colors: ['#1a0b0b', '#3b1711', '#7c2d12', '#c2401b', '#f59e0b', '#ffd27a'], angle: 160, flow: false },
+    { id: 'galaxy', name: '银河', colors: ['#070b24', '#1b2470', '#5b3fa8', '#b06ab3', '#ff8fb1', '#ffe3b3'], angle: 132, flow: true },
+    { id: 'ocean', name: '深海', colors: ['#04222f', '#0b4f6c', '#118ab2', '#3fd0c9', '#a8f0d6', '#e9fff8'], angle: 145, flow: true }
   ]
+  const MAX_COLORS = 8
+  const DEFAULT_SLOTS = 6
+  function lerpHex(a, b, t) {
+    const p = (v) => {
+      let c = String(v || '').replace('#', '')
+      if (c.length === 3 || c.length === 4) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2]
+      if (c.length === 8) c = c.slice(0, 6)
+      if (!/^[0-9a-fA-F]{6}$/.test(c)) return [136, 136, 136]
+      const n = parseInt(c, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    }
+    const ca = p(a), cb = p(b); const u = Math.max(0, Math.min(1, Number(t) || 0))
+    const mix = (i) => Math.round(ca[i] + (cb[i] - ca[i]) * u)
+    return '#' + [mix(0), mix(1), mix(2)].map(n => n.toString(16).padStart(2, '0')).join('')
+  }
+  function expandColors(colors) {
+    const src = Array.isArray(colors) ? colors.filter(c => typeof c === 'string' && HEX_RE.test(c)).slice(0, MAX_COLORS) : []
+    if (src.length >= DEFAULT_SLOTS) return src
+    if (src.length < 2) return BG_PRESETS[0].colors.slice()
+    const out = []
+    for (let i = 0; i < DEFAULT_SLOTS; i++) {
+      const pos = (i / (DEFAULT_SLOTS - 1)) * (src.length - 1); const lo = Math.floor(pos); const hi = Math.min(src.length - 1, lo + 1)
+      out.push(lerpHex(src[lo], src[hi], pos - lo))
+    }
+    return out
+  }
   const BG_MODES = [{ id: 'off', name: '关' }, { id: 'gradient', name: '渐变' }, { id: 'image', name: '图片' }, { id: 'video', name: '视频' }]
   const TEXT_MODES = [{ id: 'theme', name: '原样' }, { id: 'solid', name: '自选颜色' }, { id: 'auto', name: '自动反色' }, { id: 'rainbow', name: '彩虹流动' }, { id: 'aurora', name: '极光流动' }, { id: 'neon', name: '霓虹呼吸' }]
   const TEXT_EDGES = [{ id: 'off', name: '阴影关' }, { id: 'soft', name: '轻阴影' }, { id: 'stroke', name: '描边＋阴影' }]
+  const TEXT_TONES = [{ id: 'soft', name: '柔和' }, { id: 'standard', name: '标准' }]
   const TEXT_SWATCHES = ['#ffffff', '#141418', '#ffd166', '#ff9ebc', '#7ee8fa', '#b8f2a6', '#c4b5fd']
   const HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/
 
@@ -198,7 +491,7 @@
     const g = s.gradient && typeof s.gradient === 'object' ? s.gradient : {}
     const rawColors = Array.isArray(g.colors) ? g.colors.filter(c => typeof c === 'string' && HEX_RE.test(c)).slice(0, 8) : []
     const pre = BG_PRESETS.find(p => p.id === g.preset)
-    const colors = rawColors.length >= 2 ? rawColors.slice() : (pre ? pre.colors.slice() : BG_PRESETS[0].colors.slice())
+    const colors = expandColors(rawColors.length >= 2 ? rawColors : (pre ? pre.colors : BG_PRESETS[0].colors))
     return {
       mode: ['off','gradient','image','video'].includes(s.mode) ? s.mode : 'off',
       gradient: {
@@ -222,13 +515,15 @@
     return {
       textMode: TEXT_MODES.some(m => m.id === s.textMode) ? s.textMode : 'auto',
       textColor: typeof s.textColor === 'string' && HEX_RE.test(s.textColor) ? s.textColor.toLowerCase() : '#ffffff',
-      textEdge: TEXT_EDGES.some(m => m.id === s.textEdge) ? s.textEdge : 'off'
+      textEdge: TEXT_EDGES.some(m => m.id === s.textEdge) ? s.textEdge : 'off',
+      flowTone: TEXT_TONES.some(m => m.id === s.flowTone) ? s.flowTone : 'soft'
     }
   }
   function clone(v) { return JSON.parse(JSON.stringify(v)) }
 
   let bg = normBg(null)
   let tx = normTx(null)
+  let glow = normGlow(null)
   let seq = 0
   let alwaysOnTop = true
   let lastFocusSeen = ''
@@ -256,7 +551,7 @@
     if (connected === ok) return
     connected = ok
     $('connDot').classList.toggle('off', !ok)
-    $('hint').textContent = ok ? '只调背景和文字颜色 · 边看主窗口边调' : '和 DSH 断开：回主窗口重新打开小窗'
+    $('hint').textContent = ok ? '只调背景、文字颜色和左下角 DLC · 边看主窗口边调' : '和 DSH 断开：回主窗口重新打开小窗'
   }
   function markDirty() { dirtyUntil = Date.now() + 1300 }
 
@@ -265,14 +560,18 @@
   const patchQueue = {
     bg: { timer: null, pending: false, sending: false, lastAt: 0 },
     text: { timer: null, pending: false, sending: false, lastAt: 0 },
+    glow: { timer: null, pending: false, sending: false, lastAt: 0 },
   }
+  function pluginState(plugin) { return clone(plugin === 'bg' ? bg : plugin === 'text' ? tx : glow) }
   function armPatch(plugin) {
     const q = patchQueue[plugin]
     if (q.sending || q.timer || !q.pending) return
     const wait = Math.max(0, 24 - (Date.now() - q.lastAt))
     q.timer = setTimeout(() => { q.timer = null; flushPatch(plugin) }, wait)
   }
+  let userTouched = false
   function queuePatch(plugin) {
+    userTouched = true
     markDirty()
     const q = patchQueue[plugin]
     q.pending = true
@@ -284,14 +583,15 @@
     q.pending = false
     q.sending = true
     q.lastAt = Date.now()
-    const payload = JSON.stringify({ plugin, state: clone(plugin === 'bg' ? bg : tx) })
+    const payload = JSON.stringify({ plugin, state: pluginState(plugin) })
     api('/api/patch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload })
-      .then(r => { seq = r.seq; setConn(true) })
+      .then(r => { seq = r.seq; setConn(true); if (userTouched) setTimeout(maybeStarCard, 260) })
       .catch(() => setConn(false))
       .finally(() => { q.sending = false; armPatch(plugin) })
   }
   function patchBg() { queuePatch('bg') }
   function patchTx() { queuePatch('text') }
+  function patchGlow() { queuePatch('glow') }
 
   /* ── 顶部标签页 / 置顶 ─────────────────────────────────────────── */
   const tabs = Array.from(document.querySelectorAll('.tab'))
@@ -299,11 +599,12 @@
     tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === which))
     $('sec-bg').classList.toggle('on', which === 'bg')
     $('sec-text').classList.toggle('on', which === 'text')
+    $('sec-glow').classList.toggle('on', which === 'glow')
   }
   tabs.forEach(t => { t.onclick = () => switchTab(t.dataset.tab) })
-  if (QS.get('focus') === 'text') switchTab('text')
+  if (QS.get('focus') === 'text' || QS.get('focus') === 'glow') switchTab(QS.get('focus'))
   function applyFocus(f) {
-    if (f !== 'bg' && f !== 'text') return
+    if (f !== 'bg' && f !== 'text' && f !== 'glow') return
     if (f === lastFocusSeen) return
     lastFocusSeen = f
     switchTab(f)
@@ -342,8 +643,8 @@
 
   function renderGradColors() {
     const box = $('gradColors'); box.innerHTML = ''
-    const colors = bg.gradient.colors
-    const count = Math.max(3, Math.min(8, colors.length))
+    const colors = Array.isArray(bg.gradient.colors) ? bg.gradient.colors : []
+    const count = Math.max(6, Math.min(MAX_COLORS, colors.length))
     for (let i = 0; i < count; i++) {
       const val = toHex6(colors[i] || colors[colors.length - 1] || '#ffffff')
       const wrap = document.createElement('label'); wrap.className = 'colorItem'
@@ -360,6 +661,24 @@
       const span = document.createElement('span'); span.textContent = '色 ' + (i + 1)
       wrap.appendChild(inp); wrap.appendChild(span); box.appendChild(wrap)
     }
+    const addBtn = $('gradAddColor'), rmBtn = $('gradRemoveColor'), cnt = $('gradColorCount')
+    if (addBtn) addBtn.disabled = count >= MAX_COLORS
+    if (rmBtn) rmBtn.disabled = count <= DEFAULT_SLOTS
+    if (cnt) cnt.textContent = count + ' 个色位（最多 ' + MAX_COLORS + '）'
+  }
+  if ($('gradAddColor')) $('gradAddColor').onclick = () => {
+    if (!Array.isArray(bg.gradient.colors)) bg.gradient.colors = expandColors([])
+    while (bg.gradient.colors.length < 6) bg.gradient.colors.push('#000000')
+    if (bg.gradient.colors.length >= MAX_COLORS) return
+    bg.gradient.colors.push(toHex6(bg.gradient.colors[bg.gradient.colors.length - 1]))
+    bg.gradient.preset = 'custom'
+    patchBg(); renderBg()
+  }
+  if ($('gradRemoveColor')) $('gradRemoveColor').onclick = () => {
+    if (!Array.isArray(bg.gradient.colors) || bg.gradient.colors.length <= DEFAULT_SLOTS) return
+    bg.gradient.colors = bg.gradient.colors.slice(0, bg.gradient.colors.length - 1)
+    bg.gradient.preset = 'custom'
+    patchBg(); renderBg()
   }
 
   /* ── 背景：图片 / 视频库与上传 ─────────────────────────────────── */
@@ -477,6 +796,21 @@
   $('flowChk').onchange = (e) => { bg.gradient.flow = !!e.target.checked; patchBg() }
   $('posReset').onclick = () => { bg.zoom = 100; bg.posX = 0; bg.posY = 0; patchBg(); renderBg() }
 
+  /* Wallpaper Engine 导出（点一次更新本地壁纸工程；body 带小窗手上最新的 bg 状态） */
+  $('weExportBtn').onclick = async () => {
+    const btn = $('weExportBtn'), msg = $('weExportMsg')
+    if (btn.disabled) return
+    btn.disabled = true
+    msg.textContent = '正在导出…'
+    try {
+      const r = await api('/api/we-export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: pluginState('bg') }) })
+      msg.textContent = '已导出「' + r.title + '」→ ' + r.dir
+    } catch (e) {
+      msg.textContent = '没导成：' + String((e && e.message) || e)
+    }
+    btn.disabled = false
+  }
+
   /* ── 文字颜色 ─────────────────────────────────────────────────── */
   const txModesEl = $('textModes')
   TEXT_MODES.forEach(m => {
@@ -491,6 +825,13 @@
     b.type = 'button'; b.className = 'segBtn'; b.dataset.edge = m.id; b.textContent = m.name
     b.onclick = () => { tx.textEdge = m.id; patchTx(); renderTx() }
     txEdgesEl.appendChild(b)
+  })
+  const txTonesEl = $('textTones')
+  TEXT_TONES.forEach(m => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'segBtn'; b.dataset.tone = m.id; b.textContent = m.name; b.title = m.id === 'soft' ? '慢、稳、默认' : '稍快、更亮'
+    b.onclick = () => { tx.flowTone = m.id; patchTx(); renderTx() }
+    txTonesEl.appendChild(b)
   })
   const swEl = $('textSwatches')
   TEXT_SWATCHES.forEach(c => {
@@ -525,16 +866,23 @@
     if (tx.textMode === 'solid') p.style.color = tx.textColor
     else if (tx.textMode === 'auto') p.style.color = '#e8e8ee'
     else if (tx.textMode === 'rainbow') {
-      p.style.background = 'linear-gradient(90deg,#ff8fa3,#ffd166,#b8f2a6,#7ee8fa,#c4b5fd,#ff8fa3)'
+      p.style.background = tx.flowTone === 'standard'
+        ? 'linear-gradient(90deg,#ff8fa8,#ffc078,#ffe27a,#99e2a8,#7fdcf0,#8fc0ff,#b79cff,#ff8fa8)'
+        : 'linear-gradient(90deg,#ffb3c1,#ffd0a6,#ffedb3,#b9e8c4,#a8e6ef,#b3d4fa,#cdbdf7,#ffb3c1)'
       p.style.webkitBackgroundClip = 'text'; p.style.backgroundClip = 'text'; p.style.webkitTextFillColor = 'transparent'
     } else if (tx.textMode === 'aurora') {
-      p.style.background = 'linear-gradient(90deg,#7ee8fa,#b8f2a6,#ff9ebc,#c4b5fd,#7ee8fa)'
+      p.style.background = tx.flowTone === 'standard'
+        ? 'linear-gradient(90deg,#7bdff2,#b8f2e6,#ffd6a5,#ffadad,#bdb2ff,#7bdff2)'
+        : 'linear-gradient(90deg,#a8e4f0,#bdeee2,#f5e0ba,#f4c3c3,#c9bef5,#a8e4f0)'
       p.style.webkitBackgroundClip = 'text'; p.style.backgroundClip = 'text'; p.style.webkitTextFillColor = 'transparent'
     } else if (tx.textMode === 'neon') {
-      p.style.color = '#ffd6ea'
-      p.style.textShadow = '0 0 6px #ff6fb5, 0 0 14px #8ecbff'
+      p.style.color = tx.flowTone === 'standard' ? '#ffd6ea' : '#f7c6d8'
+      p.style.textShadow = '0 0 6px rgba(255,150,195,.42), 0 1px 2px rgba(4,6,12,.94)'
     }
-    if (tx.textEdge === 'soft') p.style.textShadow = '0 1px 3px rgba(0,0,0,.85)'
+    const isDynamic = tx.textMode === 'rainbow' || tx.textMode === 'aurora' || tx.textMode === 'neon'
+    if (isDynamic && tx.textEdge === 'off') {
+      p.style.textShadow = '0 1px 2px rgba(4,6,12,.94),0 -1px 1px rgba(4,6,12,.76),1px 0 1px rgba(4,6,12,.82),-1px 0 1px rgba(4,6,12,.82),0 0 7px rgba(4,6,12,.58)'
+    } else if (tx.textEdge === 'soft') p.style.textShadow = '0 1px 2px rgba(4,6,12,.94),-1px 0 1px rgba(4,6,12,.82),1px 0 1px rgba(4,6,12,.82),0 0 7px rgba(4,6,12,.58)'
     else if (tx.textEdge === 'stroke') {
       const hex = toHex6(tx.textColor).slice(1)
       const n = parseInt(hex, 16)
@@ -543,6 +891,231 @@
       const c = darkText ? 'rgba(255,255,255,.92)' : 'rgba(0,0,0,.9)'
       p.style.textShadow = `-1px -1px 0 ${c},1px -1px 0 ${c},-1px 1px 0 ${c},1px 1px 0 ${c},0 0 5px ${c}`
     }
+  }
+
+  /* ── 左下角光效（可组合 / 可扩展；预览与主窗口共用 glow-core.js） ── */
+  const glowRecipesEl = $('glowRecipes')
+  const glowStylesEl = $('glowStyles')
+  const glowLightMotionsEl = $('glowLightMotions')
+  const glowAvatarDecorsEl = $('glowAvatarDecors')
+  const glowPalettesEl = $('glowPalettes')
+  const glowPathsEl = $('glowPaths')
+  const glowPreviewEl = $('glowPreview')
+  const glowPreviewStage = $('glowPreviewStage')
+  const glowPreviewDecor = $('glowPreviewDecor')
+  const glowPreviewFace = $('glowPreviewFace')
+  const GLOW_RECIPES = G ? G.listRecipes() : []
+  const GLOW_PALETTES = G ? G.listPalettes() : []
+  const GLOW_STYLES = G && G.listLightStyles ? G.listLightStyles() : []
+  const GLOW_MOTIONS = G && G.listLightMotions ? G.listLightMotions() : []
+  const GLOW_DECORS = G && G.listAvatarDecors ? G.listAvatarDecors() : []
+  const PET_GROUPS = G && G.listPetGroups ? G.listPetGroups() : []
+  const PET_GROUP_NAMES = (G && Array.isArray(G.PET_GROUP_NAMES)) ? G.PET_GROUP_NAMES : []
+  const PET_RATES = [{ id: 1, name: '安静', desc: '动作与探头更少、间隔更长' }, { id: 2, name: '正常', desc: '默认频率' }, { id: 3, name: '活跃', desc: '动作更勤，冷却缩短约 40%' }]
+  const petRatesEl = $('glowPetRates')
+  if (petRatesEl) {
+    PET_RATES.forEach(r => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.dataset.rate = String(r.id); b.title = r.desc || ''
+      b.textContent = r.name
+      b.onclick = () => { glow.petRate = r.id; patchGlow(); renderGlow() }
+      petRatesEl.appendChild(b)
+    })
+  }
+  if (G) {
+    G.ensureStyle(document)
+    GLOW_STYLES.forEach(st => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.dataset.style = st.id; b.title = st.desc || ''
+      b.textContent = (st.icon || '✦') + ' ' + st.name
+      b.onclick = () => { glow.lightStyle = st.id; patchGlow(); renderGlow() }
+      glowStylesEl.appendChild(b)
+    })
+    GLOW_MOTIONS.forEach(mo => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.dataset.motion = mo.id; b.title = mo.desc || ''
+      b.textContent = (mo.icon || '✦') + ' ' + mo.name
+      b.onclick = () => { glow.lightMotion = mo.id; patchGlow(); renderGlow() }
+      glowLightMotionsEl.appendChild(b)
+    })
+    GLOW_DECORS.forEach(dec => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip'; b.dataset.decor = dec.id; b.title = dec.desc || ''
+      b.textContent = (dec.icon || '✦') + ' ' + dec.name
+      b.onclick = () => { glow.avatarDecor = dec.id; patchGlow(); renderGlow() }
+      glowAvatarDecorsEl.appendChild(b)
+    })
+    GLOW_RECIPES.forEach(rec => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip recipeChip'; b.dataset.recipe = rec.id; b.title = rec.desc || ''
+      b.textContent = (rec.icon || '✦') + ' ' + rec.name
+      b.onclick = () => {
+        if (!G) return
+        glow = G.withRecipe(glow, rec.id)
+        patchGlow(); renderGlow()
+      }
+      glowRecipesEl.appendChild(b)
+    })
+    GLOW_PALETTES.forEach(p => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'chip paletteChip'; b.dataset.palette = p.id
+      const dots = p.colors ? '<span class="paletteDots">' + p.colors.slice(0, 4).map(c => '<i class="paletteDot" style="background:' + c + '"></i>').join('') + '</span>' : ''
+      b.innerHTML = dots + '<span>' + p.name + '</span>'
+      b.onclick = () => {
+        glow.palette = p.id
+        patchGlow(); renderGlow()
+      }
+      glowPalettesEl.appendChild(b)
+    })
+  }
+  function renderGlowPreview() {
+    if (!G || !glowPreviewStage) return
+    try { G.render(glowPreviewStage, glow) } catch {}
+    if (glowPreviewFace) {
+      const ab = Math.max(30, Math.min(150, Number(glow.avatarBrightness) || 100))
+      glowPreviewFace.style.opacity = String(Math.max(.35, Math.min(1, ab / 100)))
+      glowPreviewFace.style.filter = 'saturate(' + Math.max(.7, Math.min(1.06, .82 + ab * .0016)).toFixed(3) + ') brightness(' + Math.max(.7, Math.min(1.35, .62 + ab * .0038)).toFixed(3) + ')'
+    }
+  }
+  function setGlowColor(c) {
+    if (!HEX_RE.test(String(c))) return
+    glow.palette = 'custom'
+    glow.color = toHex6(c)
+    glowPalettesEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.palette === 'custom'))
+    $('glowHex').value = glow.color
+    renderGlowPreview()
+    patchGlow()
+  }
+  $('glowColorPick').oninput = (e) => setGlowColor(e.target.value)
+  $('glowHexApply').onclick = () => {
+    const v = $('glowHex').value.trim()
+    if (!HEX_RE.test(v)) { toast('颜色写 #RRGGBB 这样，比如 #ffd6ea'); return }
+    setGlowColor(v.toLowerCase())
+  }
+  $('glowHex').onkeydown = (e) => { if (e.key === 'Enter') $('glowHexApply').click() }
+  function bindGlowRange(id, valId, key, fmt) {
+    const el = $(id)
+    el.addEventListener('input', () => {
+      const n = Math.round(Number(el.value))
+      if (!Number.isFinite(n)) return
+      glow[key] = n
+      if (valId) $(valId).textContent = fmt ? fmt(n) : String(n)
+      renderGlowPreview()
+      patchGlow()
+    })
+    el.addEventListener('change', () => {
+      const q = patchQueue.glow
+      if (q.timer) { clearTimeout(q.timer); q.timer = null }
+      if (!q.sending) flushPatch('glow')
+    })
+  }
+  bindGlowRange('glowSpeedRange', 'glowSpeedVal', 'speed', v => v + '%')
+  bindGlowRange('glowCountRange', 'glowCountVal', 'count', v => String(v))
+  bindGlowRange('glowSizeRange', 'glowSizeVal', 'size', v => v + '%')
+  bindGlowRange('glowBrightRange', 'glowBrightVal', 'brightness', v => v + '%')
+  bindGlowRange('glowAvatarBrightRange', 'glowAvatarBrightVal', 'avatarBrightness', v => v + '%')
+  bindGlowRange('glowPosXRange', 'glowPosXVal', 'posX', v => String(v))
+  bindGlowRange('glowPosYRange', 'glowPosYVal', 'posY', v => String(v))
+  $('glowTwinkleChk').onchange = (e) => { glow.twinkle = !!e.target.checked; renderGlowPreview(); patchGlow() }
+  $('glowSwayChk').onchange = (e) => { glow.sway = !!e.target.checked; renderGlowPreview(); patchGlow() }
+  $('glowMusicChk').onchange = (e) => { glow.lightMusic = !!e.target.checked; patchGlow(); renderGlow() }
+  $('glowPosReset').onclick = () => { glow.posX = 0; glow.posY = 0; patchGlow(); renderGlow() }
+  $('glowPetsChk').onchange = (e) => { glow.pets = !!e.target.checked; patchGlow(); renderGlow() }
+  $('glowPetMotionChk').onchange = (e) => { glow.petMotion = !!e.target.checked; patchGlow(); renderGlow() }
+  $('glowPetPlayChk').onchange = (e) => { glow.petPlay = !!e.target.checked; patchGlow(); renderGlow() }
+  $('glowPetRandomChk').onchange = (e) => { glow.petCountRandom = !!e.target.checked; patchGlow(); renderGlow() }
+  bindGlowRange('glowPetCountRange', 'glowPetCountVal', 'petCount', v => String(v) + ' 只')
+  $('glowPetCycle').onclick = () => {
+    const n = PET_GROUPS.length
+    if (!n) return
+    glow.petGroup = ((Number(glow.petGroup) || 0) + 1) % n
+    patchGlow(); renderGlow()
+  }
+  $('glowPetTestOverlay').onclick = async () => {
+    const all = []
+    for (const grp of PET_GROUPS) for (const p of grp) if (p && /\.png$/i.test(p.overlay || p.file || '')) all.push(p)
+    if (!all.length) { toast('没有可用的整屏素材'); return }
+    const pick = all[Math.floor(Math.random() * all.length)]
+    const actions = ['fullscreen', 'edge-top', 'edge-bottom', 'edge-left', 'edge-right', 'corner', 'zoomies']
+    const action = actions[Math.floor(Math.random() * actions.length)]
+    const isEdge = action.indexOf('edge-') === 0
+    const scale = action === 'fullscreen' ? 1.0 : (isEdge ? (Math.random() < 0.5 ? 0.84 : 1.24) : 1.0)
+    try {
+      await api('/api/pet-overlay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, file: pick.overlay || pick.file, scale, duration: 4800 }) })
+      toast('已试一次整屏探头：' + action + '（约 5 秒后自动退）')
+    } catch (e) { toast('试整屏失败：' + (e && e.message || e)) }
+  }
+  $('glowRecipeReset').onclick = () => {
+    if (!G) return
+    glow = G.withRecipe(glow, glow.recipe)
+    patchGlow(); renderGlow(); toast('已恢复该配方默认')
+  }
+  function renderGlow() {
+    if (!G) return
+    const rec = G.getRecipe(glow.recipe)
+    const styleDef = G.getLightStyle ? G.getLightStyle(glow.lightStyle) : null
+    const decorDef = G.getAvatarDecor ? G.getAvatarDecor(glow.avatarDecor) : null
+    glowStylesEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.style === glow.lightStyle))
+    $('glowStyleDesc').textContent = styleDef ? styleDef.desc : ''
+    const motionDef = G.getLightMotion ? G.getLightMotion(glow.lightMotion) : null
+    glowLightMotionsEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.motion === glow.lightMotion))
+    $('glowLightMotionDesc').textContent = motionDef ? motionDef.desc : ''
+    glowAvatarDecorsEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.decor === glow.avatarDecor))
+    $('glowAvatarDecorDesc').textContent = decorDef ? decorDef.desc : ''
+    $('glowPetsChk').checked = !!glow.pets
+    $('glowPetMotionChk').checked = glow.petMotion !== false
+    $('glowPetPlayChk').checked = glow.petPlay !== false
+    $('glowPetRandomChk').checked = !!glow.petCountRandom
+    $('glowMusicChk').checked = !!glow.lightMusic
+    const pg = Math.max(0, Math.min(Math.max(0, PET_GROUPS.length - 1), Number(glow.petGroup) || 0))
+    const gName = PET_GROUP_NAMES[pg] || ('第 ' + (pg + 1) + ' 组')
+    const gCount = PET_GROUPS[pg] ? PET_GROUPS[pg].length : 0
+    $('glowPetGroupLabel').textContent = PET_GROUPS.length ? (gName + ' · 本组 ' + gCount + ' 种 · 全库 ' + (G.petCount ? G.petCount() : 0) + ' 种') : '暂无素材'
+    $('glowPetCycle').disabled = PET_GROUPS.length < 2
+    const pcRange = $('glowPetCountRange')
+    pcRange.max = String((G && G.MAX_PET_COUNT) || 15)
+    pcRange.value = String(Math.max(1, Math.min(Number(pcRange.max) || 15, Number(glow.petCount) || 4)))
+    pcRange.disabled = !!glow.petCountRandom
+    $('glowPetCountVal').textContent = glow.petCountRandom ? '随机 3–5 / 12–15 只' : pcRange.value + ' 只'
+    if (petRatesEl) petRatesEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', Number(b.dataset.rate) === (Number(glow.petRate) || 2)))
+    if (glowPreviewEl) { glowPreviewEl.dataset.lightStyle = glow.lightStyle || 'below'; glowPreviewEl.dataset.lightMotion = glow.lightMotion || 'stream' }
+    if (glowPreviewDecor) {
+      const dk = glow.avatarDecor || 'none'
+      if (glowPreviewDecor.dataset.decor !== dk) {
+        glowPreviewDecor.dataset.decor = dk
+        glowPreviewDecor.innerHTML = (dk === 'none' || !G.avatarDecorSvg) ? '' : G.avatarDecorSvg(dk)
+      }
+    }
+    glowRecipesEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.recipe === glow.recipe))
+    $('glowDesc').textContent = rec ? rec.desc : ''
+    glowPalettesEl.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.palette === glow.palette))
+    const pickColor = glow.palette === 'custom' ? glow.color : (G.colorsOf(glow)[0] || glow.color)
+    $('glowColorPick').value = toHex6(pickColor)
+    $('glowHex').value = glow.palette === 'custom' ? glow.color : ''
+    const cmin = rec ? rec.countMin : 1
+    const cmax = rec ? rec.countMax : 24
+    $('glowCountLabel').textContent = rec ? (rec.countLabel || '数量 / 密度') : '数量 / 密度'
+    const cr = $('glowCountRange')
+    cr.min = String(cmin); cr.max = String(cmax); cr.value = String(Math.max(cmin, Math.min(cmax, glow.count)))
+    $('glowCountVal').textContent = String(glow.count)
+    $('glowSpeedRange').value = String(glow.speed); $('glowSpeedVal').textContent = glow.speed + '%'
+    $('glowSizeRange').value = String(glow.size); $('glowSizeVal').textContent = glow.size + '%'
+    $('glowBrightRange').value = String(glow.brightness); $('glowBrightVal').textContent = glow.brightness + '%'
+    $('glowAvatarBrightRange').value = String(glow.avatarBrightness); $('glowAvatarBrightVal').textContent = glow.avatarBrightness + '%'
+    $('glowPosXRange').value = String(glow.posX); $('glowPosXVal').textContent = String(glow.posX)
+    $('glowPosYRange').value = String(glow.posY); $('glowPosYVal').textContent = String(glow.posY)
+    $('glowTwinkleChk').checked = !!glow.twinkle
+    $('glowSwayChk').checked = !!glow.sway
+    glowPathsEl.innerHTML = ''
+    const paths = rec ? rec.paths : ['float']
+    paths.forEach(p => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'segBtn' + (p === glow.path ? ' on' : '')
+      b.textContent = (rec && rec.pathNames && rec.pathNames[p]) || G.PATH_NAMES[p] || p
+      b.onclick = () => { glow.path = p; patchGlow(); renderGlow() }
+      glowPathsEl.appendChild(b)
+    })
+    renderGlowPreview()
   }
 
   /* ── 渲染 ─────────────────────────────────────────────────────── */
@@ -569,16 +1142,20 @@
   function renderTx() {
     txModesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.mode === tx.textMode))
     txEdgesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.edge === tx.textEdge))
+    const txDynamic = tx.textMode === 'rainbow' || tx.textMode === 'aurora' || tx.textMode === 'neon'
+    txTonesEl.style.display = txDynamic ? '' : 'none'
+    txTonesEl.querySelectorAll('.segBtn').forEach(b => b.classList.toggle('on', b.dataset.tone === (tx.flowTone || 'soft')))
+    txEdgesEl.querySelectorAll('.segBtn').forEach(b => { if (b.dataset.edge === 'off') b.textContent = txDynamic ? '自动柔光' : '阴影关' })
     swEl.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.color === tx.textColor))
     $('textColorPick').value = toHex6(tx.textColor)
     $('textHex').value = tx.textColor
     $('textSolidBox').style.opacity = tx.textMode === 'solid' ? '1' : '.72'
     renderTextPreview()
   }
-  function renderAll() { renderBg(); renderTx(); updatePin() }
+  function renderAll() { renderBg(); renderTx(); renderGlow(); updatePin() }
 
   /* ── 与宿主同步 ───────────────────────────────────────────────── */
-  let lastSig = JSON.stringify([bg, tx])
+  let lastSig = JSON.stringify([bg, tx, glow])
   function applyRemote(s) {
     let changed = false
     if (s.bg && typeof s.bg === 'object') {
@@ -587,10 +1164,13 @@
     if (s.text && typeof s.text === 'object') {
       const n = normTx(s.text); if (JSON.stringify(n) !== JSON.stringify(tx)) { tx = n; changed = true }
     }
+    if (s.glow && typeof s.glow === 'object') {
+      const n = normGlow(s.glow); if (JSON.stringify(n) !== JSON.stringify(glow)) { glow = n; changed = true }
+    }
     if (typeof s.seq === 'number') seq = s.seq
     if (typeof s.alwaysOnTop === 'boolean' && s.alwaysOnTop !== alwaysOnTop) { alwaysOnTop = s.alwaysOnTop; updatePin() }
     if (s.focus) applyFocus(s.focus)
-    if (changed) { lastSig = JSON.stringify([bg, tx]); renderBg(); renderTx() }
+    if (changed) { lastSig = JSON.stringify([bg, tx, glow]); renderBg(); renderTx(); renderGlow() }
   }
   async function loadState(force) {
     try {
@@ -614,7 +1194,26 @@
       setConn(true)
     } catch { setConn(false) }
   }
-  setInterval(heartbeat, 1500)
+  let hbTimer = 0
+  let hbBusy = false
+  async function heartbeat() {
+    if (hbBusy) return
+    hbBusy = true
+    try {
+      const r = await api('/api/heartbeat?wid=' + encodeURIComponent(WID), { method: 'POST' })
+      if (typeof r.seq === 'number') seq = r.seq
+      if (r.focus) applyFocus(r.focus)
+      setConn(true)
+    } catch { setConn(false) }
+    finally {
+      hbBusy = false
+      clearTimeout(hbTimer)
+      hbTimer = setTimeout(heartbeat, document.visibilityState === 'hidden' ? 4000 : 1500)
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { clearTimeout(hbTimer); heartbeat() }
+  })
   heartbeat()
 
   let lastBounds = ''
@@ -629,20 +1228,21 @@
   }, 1300)
 
   window.addEventListener('beforeunload', () => {
-    for (const plugin of ['bg', 'text']) {
+    for (const plugin of ['bg', 'text', 'glow']) {
       const q = patchQueue[plugin]
       if (!q || !q.pending) continue
       try {
-        const body = JSON.stringify({ plugin, state: clone(plugin === 'bg' ? bg : tx) })
+        const body = JSON.stringify({ plugin, state: pluginState(plugin) })
         navigator.sendBeacon('/api/patch?t=' + TOKEN, new Blob([body], { type: 'application/json' }))
       } catch {}
     }
     try { navigator.sendBeacon('/api/closed?t=' + TOKEN + '&wid=' + encodeURIComponent(WID)) } catch {}
   })
 
-  /* ── 小彩蛋（2026-12-24）────────────────────────────────────────────
+
+  /* ── 小彩蛋（安静版）─────────────────────────────────────────────
      · 开窗时同一天最多中一次（1/4 概率）在底部冒一句小话；
-     · 不弹窗、不发声、不挡操作；点一下那句话就永久关掉（几个插件共用）。
+     · 不弹窗、不发声、不挡操作；点「不再显示」永久关掉（几个插件共用开关）。
      ──────────────────────────────────────────────────────────────── */
   const EGG_KEY = 'dsh-egg:v1:dsh-appearance-window'
   const EGG_OFF_KEY = 'dsh-egg:v1:off'
@@ -656,19 +1256,59 @@
       if (localStorage.getItem(EGG_KEY) === eggToday()) return
       if (Math.random() >= 0.25) return
       localStorage.setItem(EGG_KEY, eggToday())
-      const el = $('toast')
-      toast('这扇小窗是仓鼠用纸箱搭的 🐹（点一下不再显示）')
-      if (toastTimer) clearTimeout(toastTimer)
-      toastTimer = setTimeout(() => el.classList.remove('on'), 5200)
-      el.style.pointerEvents = 'auto'
-      el.style.cursor = 'pointer'
-      el.onclick = () => {
+      const box = $('eggNote'); const txt = $('eggText'); const off = $('eggOff')
+      if (!box || !txt || !off) return
+      txt.textContent = '这扇小窗是仓鼠用纸箱搭的 🐹'
+      box.classList.add('on')
+      off.onclick = () => {
         try { localStorage.setItem(EGG_OFF_KEY, '1') } catch {}
-        el.onclick = null
-        el.style.pointerEvents = ''
-        el.style.cursor = ''
-        toast('好，以后不冒彩蛋了')
+        box.classList.remove('on')
       }
+    } catch {}
+  }
+
+  /* ── 求 Star 小卡片（只提一次）──────────────────────────────────
+     · 只在真的改了设置并且保存成功后提，至多一次（一辈子）；
+     · 卡片一亮就记 shown，刷新 / 重启不再弹；
+     · 点「去 Star」或「知道了，不再提醒」后写 localStorage，和几个插件共用不再提醒。
+     ──────────────────────────────────────────────────────────────── */
+  const STAR_ID = 'dsh-appearance-window'
+  const STAR_KEY = 'dsh-star-prompt:v1:' + STAR_ID
+  const STAR_SHARED_KEY = 'dsh-star-prompt:v1:shared'
+  function starAlreadyDone() {
+    try {
+      if (localStorage.getItem(STAR_KEY) || localStorage.getItem(STAR_SHARED_KEY)) return true
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)
+        if (k && k.indexOf('dsh-star-prompt:v1:') === 0 && k !== STAR_SHARED_KEY && localStorage.getItem(k)) {
+          try { localStorage.setItem(STAR_SHARED_KEY, localStorage.getItem(k)) } catch {}
+          return true
+        }
+      }
+      return false
+    } catch { return false }
+  }
+  function starMarkShown() {
+    try { if (!localStorage.getItem(STAR_KEY)) localStorage.setItem(STAR_KEY, JSON.stringify({ shown: true, at: new Date().toISOString() })) } catch {}
+  }
+  function starMarkDone(choice) {
+    const data = JSON.stringify({ done: true, choice: choice, at: new Date().toISOString() })
+    try {
+      localStorage.setItem(STAR_KEY, data)
+      localStorage.setItem(STAR_SHARED_KEY, data)
+      window.dispatchEvent(new CustomEvent('dsh-star-prompt-done', { detail: { id: STAR_ID, choice: choice } }))
+    } catch {}
+  }
+  function maybeStarCard() {
+    try {
+      if (starAlreadyDone()) return
+      const card = $('starCard')
+      if (!card || card.classList.contains('on')) return
+      starMarkShown()
+      card.classList.add('on')
+      const go = $('starGo'); const ok = $('starOk')
+      if (go) go.onclick = () => { starMarkDone('star'); card.classList.remove('on') }
+      if (ok) ok.onclick = () => { starMarkDone('dismiss'); card.classList.remove('on') }
     } catch {}
   }
 
